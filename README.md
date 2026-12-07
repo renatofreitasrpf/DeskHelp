@@ -48,11 +48,11 @@ npm run dev
 
 ## Scripts
 
-| Comando | Descrição |
-|---|---|
-| `npm run dev` | Inicia o ambiente de desenvolvimento |
-| `npm run build` | Gera a versão de produção |
-| `npm run lint` | Verifica problemas no código |
+| Comando           | Descrição                                |
+| ----------------- | ---------------------------------------- |
+| `npm run dev`     | Inicia o ambiente de desenvolvimento     |
+| `npm run build`   | Gera a versão de produção                |
+| `npm run lint`    | Verifica problemas no código             |
 | `npm run preview` | Executa uma prévia da versão de produção |
 
 ## Sobre o projeto
