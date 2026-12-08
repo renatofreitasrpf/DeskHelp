@@ -1,5 +1,13 @@
 export type StatusChamado = 'aberto' | 'em-andamento' | 'resolvido'
-export type PrioridadeChamado = 'baixa' | 'media' | 'alta' | 'urgente'
+export const prioridadesChamado = ['baixa', 'media', 'alta', 'urgente'] as const
+export const areasSolicitantes = [
+  'Administração',
+  'Comercial',
+  'Financeiro',
+  'Recepção',
+  'Recursos Humanos',
+] as const
+export type PrioridadeChamado = (typeof prioridadesChamado)[number]
 
 export interface Chamado {
   id: string
