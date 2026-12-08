@@ -17,7 +17,9 @@ export function AppShell({ children }: AppShellProps) {
       ? 'Visão geral'
       : normalizedPath === '/chamados'
         ? 'Chamados'
-        : 'Página não encontrada'
+        : normalizedPath === '/chamados/novo'
+          ? 'Novo chamado'
+          : 'Página não encontrada'
   const [tema, setTema] = useState<'claro' | 'escuro'>(() => {
     const temaSalvo = localStorage.getItem('tema-deskhelp')
     return temaSalvo === 'escuro' ? 'escuro' : 'claro'
