@@ -26,7 +26,7 @@ function App() {
   const { chamados, cadastrarChamado } = useChamados()
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AppShell>
         <Routes>
           <Route path="/" element={<Dashboard chamados={chamados} />} />
