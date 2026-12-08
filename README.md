@@ -1,64 +1,47 @@
 # DeskHelp
 
-Aplicação web para gerenciamento de chamados de suporte técnico, desenvolvida como projeto de portfólio.
+Estou criando o DeskHelp para praticar React e TypeScript com uma central simples de chamados de TI. O projeto ainda está no começo: por enquanto, tem o layout e uma fila preenchida com exemplos fictícios.
 
-A ideia é simular o dia a dia de uma equipe de suporte, permitindo organizar solicitações, acompanhar seu andamento e manter as informações de cada chamado em um só lugar.
+## O que já funciona
 
-## Tecnologias
+- Layout que se adapta a telas menores.
+- Tema claro e escuro, com a escolha salva no navegador.
+- Fila de chamados ordenada por prioridade.
+- Lista de chamados com busca e filtros por status e prioridade.
 
-- React
-- TypeScript
+## Próximas etapas
+
+- Criar, editar e remover chamados.
+- Salvar os chamados no navegador.
+- Adicionar uma tela com os detalhes de cada chamado.
+
+## Ferramentas
+
+- React e TypeScript
 - Vite
 - Tailwind CSS
+- Lucide React
+- Vitest e Testing Library
 
-## Funcionalidades planejadas
-
-- Dashboard com visão geral dos chamados.
-- Cadastro, edição e exclusão de chamados.
-- Controle de status e prioridade.
-- Pesquisa e filtros.
-- Visualização detalhada dos chamados.
-- Persistência de dados no navegador.
-
-## Executando o projeto
-
-Clone o repositório:
+## Rodar no computador
 
 ```bash
 git clone https://github.com/renatofreitasrpf/DeskHelp.git
-```
-
-Entre na pasta:
-
-```bash
 cd DeskHelp
-```
-
-Instale as dependências:
-
-```bash
 npm install
-```
-
-Inicie o servidor:
-
-```bash
 npm run dev
 ```
 
-## Scripts
+Para verificar o projeto:
 
-| Comando           | Descrição                                |
-| ----------------- | ---------------------------------------- |
-| `npm run dev`     | Inicia o ambiente de desenvolvimento     |
-| `npm run build`   | Gera a versão de produção                |
-| `npm run lint`    | Verifica problemas no código             |
-| `npm run preview` | Executa uma prévia da versão de produção |
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-## Sobre o projeto
-
-O DeskHelp está em desenvolvimento. A aplicação será inicialmente inteiramente Front-End, utilizando dados simulados e LocalStorage para persistência, sem integração com backend ou banco de dados real.
+Não há backend. Os chamados exibidos são exemplos e não representam solicitações reais.
 
 ## Licença
 
-Este projeto está sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).
+MIT. Consulte o arquivo [LICENSE](LICENSE).
