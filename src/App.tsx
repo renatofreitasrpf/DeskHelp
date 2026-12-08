@@ -2,6 +2,8 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { ListaChamados } from './features/tickets/ListaChamados'
+import { NovoChamado } from './features/tickets/NovoChamado'
+import { useChamados } from './features/tickets/useChamados'
 
 function PaginaNaoEncontrada() {
   return (
@@ -21,12 +23,21 @@ function PaginaNaoEncontrada() {
 }
 
 function App() {
+  const { chamados, cadastrarChamado } = useChamados()
+
   return (
     <BrowserRouter>
       <AppShell>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/chamados" element={<ListaChamados />} />
+          <Route path="/" element={<Dashboard chamados={chamados} />} />
+          <Route
+            path="/chamados"
+            element={<ListaChamados chamados={chamados} />}
+          />
+          <Route
+            path="/chamados/novo"
+            element={<NovoChamado aoCadastrar={cadastrarChamado} />}
+          />
           <Route path="*" element={<PaginaNaoEncontrada />} />
         </Routes>
       </AppShell>

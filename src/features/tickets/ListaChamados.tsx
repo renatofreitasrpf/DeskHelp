@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
-import {
-  chamadosExemplo,
-  type PrioridadeChamado,
-  type StatusChamado,
-} from './dadosChamados'
+import { Link } from 'react-router-dom'
+import type { Chamado, PrioridadeChamado, StatusChamado } from './dadosChamados'
 import {
   classesPontoStatus,
   classesPrioridade,
@@ -13,11 +10,15 @@ import {
 } from './apresentacaoChamado'
 import { filtrarChamados } from './regrasChamados'
 
-export function ListaChamados() {
+interface ListaChamadosProps {
+  chamados: Chamado[]
+}
+
+export function ListaChamados({ chamados }: ListaChamadosProps) {
   const [busca, setBusca] = useState('')
   const [status, setStatus] = useState<StatusChamado | ''>('')
   const [prioridade, setPrioridade] = useState<PrioridadeChamado | ''>('')
-  const chamadosFiltrados = filtrarChamados(chamadosExemplo, {
+  const chamadosFiltrados = filtrarChamados(chamados, {
     texto: busca,
     status,
     prioridade,
@@ -44,6 +45,12 @@ export function ListaChamados() {
         <p className="mt-2 text-sm text-[var(--cor-texto-secundario)]">
           Pesquise pelo número, assunto ou área solicitante.
         </p>
+        <Link
+          to="/chamados/novo"
+          className="mt-4 inline-flex rounded-md bg-deskhelp-600 px-4 py-2 text-sm font-medium text-white hover:brightness-90"
+        >
+          Novo chamado
+        </Link>
       </header>
 
       <div className="grid gap-3 border-b border-[var(--cor-borda)] py-5 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
@@ -90,9 +97,7 @@ export function ListaChamados() {
           <select
             value={prioridade}
             onChange={(event) =>
-              setPrioridade(
-                event.currentTarget.value as PrioridadeChamado | '',
-              )
+              setPrioridade(event.currentTarget.value as PrioridadeChamado | '')
             }
             className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-3 text-sm text-[var(--cor-texto)] outline-none"
           >
@@ -146,7 +151,6 @@ export function ListaChamados() {
                 />
                 {rotulosStatus[chamado.status]}
               </p>
-
             </li>
           ))}
         </ol>
@@ -154,7 +158,7 @@ export function ListaChamados() {
         <div className="border-b border-[var(--cor-borda)] py-10 text-center">
           <p className="font-medium">Nenhum chamado encontrado</p>
           <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-            Altere a busca ou os filtros e tente novamente.
+            Altere a busca e/ou os filtros.
           </p>
           <button
             type="button"

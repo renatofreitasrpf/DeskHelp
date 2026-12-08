@@ -1,14 +1,11 @@
-import { chamadosExemplo, type StatusChamado } from '../tickets/dadosChamados'
+import type { Chamado, StatusChamado } from '../tickets/dadosChamados'
 import {
   classesPontoStatus,
   classesPrioridade,
   rotulosPrioridade,
   rotulosStatus,
 } from '../tickets/apresentacaoChamado'
-import {
-  contarChamados,
-  ordenarFilaRisco,
-} from '../tickets/regrasChamados'
+import { contarChamados, ordenarFilaRisco } from '../tickets/regrasChamados'
 
 const resumoStatus: { status: StatusChamado; legenda: string }[] = [
   { status: 'aberto', legenda: 'abertos' },
@@ -16,9 +13,13 @@ const resumoStatus: { status: StatusChamado; legenda: string }[] = [
   { status: 'resolvido', legenda: 'resolvidos' },
 ]
 
-export function Dashboard() {
-  const chamadosOrdenados = ordenarFilaRisco(chamadosExemplo)
-  const totalPorStatus = contarChamados(chamadosExemplo)
+interface DashboardProps {
+  chamados: Chamado[]
+}
+
+export function Dashboard({ chamados }: DashboardProps) {
+  const chamadosOrdenados = ordenarFilaRisco(chamados)
+  const totalPorStatus = contarChamados(chamados)
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -35,7 +36,7 @@ export function Dashboard() {
               Fila de atendimento
             </h2>
             <p className="text-sm text-[var(--cor-texto-secundario)]">
-              {chamadosExemplo.length} chamados · dados de demonstração
+              {chamados.length} chamados registrados
             </p>
           </div>
           <p className="mt-2 text-sm text-[var(--cor-texto-secundario)]">
@@ -88,7 +89,6 @@ export function Dashboard() {
                 />
                 {rotulosStatus[chamado.status]}
               </p>
-
             </li>
           ))}
         </ol>
