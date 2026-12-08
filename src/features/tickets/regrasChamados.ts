@@ -1,8 +1,4 @@
-import type {
-  Chamado,
-  PrioridadeChamado,
-  StatusChamado,
-} from './dadosChamados'
+import type { Chamado, PrioridadeChamado, StatusChamado } from './dadosChamados'
 import { ordemPrioridade } from './apresentacaoChamado'
 
 export interface FiltrosChamados {
@@ -18,13 +14,10 @@ export function textoRefatorado(texto: string) {
     .toLocaleLowerCase('pt-BR')
 }
 
-export function ordenarFilaRisco(
-  chamados: readonly Chamado[],
-): Chamado[] {
+export function ordenarFilaRisco(chamados: readonly Chamado[]): Chamado[] {
   return [...chamados].sort((first, second) => {
     const diferencaPrioridade =
-      ordemPrioridade[first.prioridade] -
-      ordemPrioridade[second.prioridade]
+      ordemPrioridade[first.prioridade] - ordemPrioridade[second.prioridade]
 
     return diferencaPrioridade
   })
@@ -38,18 +31,13 @@ export function filtrarChamados(
 
   return chamados.filter((chamado) => {
     const conteudoPesquisavel = textoRefatorado(
-      [
-        chamado.id,
-        chamado.titulo,
-        chamado.areaSolicitante,
-      ].join(' '),
+      [chamado.id, chamado.titulo, chamado.areaSolicitante].join(' '),
     )
 
     return (
       conteudoPesquisavel.includes(textoBusca) &&
       (!filtros.status || chamado.status === filtros.status) &&
-      (!filtros.prioridade ||
-        chamado.prioridade === filtros.prioridade)
+      (!filtros.prioridade || chamado.prioridade === filtros.prioridade)
     )
   })
 }
