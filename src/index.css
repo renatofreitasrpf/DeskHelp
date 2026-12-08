@@ -1,1 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='escuro'], [data-theme='escuro'] *));
+
+@theme {
+  --font-sans: 'Inter', Arial, sans-serif;
+
+  --color-deskhelp-600: #4f46e5;
+}
+
+:root {
+  font-synthesis: none;
+
+  color-scheme: light;
+
+  --cor-bg: #f8fafc;
+  --cor-bg-claro: rgb(from var(--cor-bg) r g b / 90%);
+  --cor-texto: #0f172a;
+  --cor-texto-secundario: #64748b;
+  --cor-borda: #e2e8f0;
+  --cor-hover: color-mix(in srgb, var(--cor-borda) 50%, var(--cor-bg-claro));
+}
+
+:root[data-theme='escuro'] {
+  color-scheme: dark;
+
+  --cor-bg: #111827;
+  --cor-bg-escuro: rgb(from var(--cor-bg) r g b / 90%);
+  --cor-texto: #f8fafc;
+  --cor-texto-secundario: #94a3b8;
+  --cor-borda: #273449;
+  --cor-hover: color-mix(in srgb, var(--cor-borda) 50%, var(--cor-bg-escuro));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid light-dark(var(--color-deskhelp-600), var(--cor-texto));
+  outline-offset: 2px;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--cor-bg);
+  color: var(--cor-texto);
+}
