@@ -8,11 +8,11 @@ Estou criando o DeskHelp para praticar React e TypeScript com uma central simple
 - Tema claro e escuro, com a escolha salva no navegador.
 - Fila de chamados ordenada por prioridade.
 - Lista de chamados com busca e filtros por status e prioridade.
+- Cadastro de chamados com validação e salvamento no navegador.
 
 ## Próximas etapas
 
-- Criar, editar e remover chamados.
-- Salvar os chamados no navegador.
+- Editar e remover chamados.
 - Adicionar uma tela com os detalhes de cada chamado.
 
 ## Ferramentas
@@ -40,7 +40,7 @@ npm run lint
 npm run build
 ```
 
-Não há backend. Os chamados exibidos são exemplos e não representam solicitações reais.
+Não há backend. A fila inicial usa exemplos fictícios; os novos chamados ficam salvos no navegador e não são sincronizados entre dispositivos.
 
 ## Licença
 
