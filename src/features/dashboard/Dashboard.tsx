@@ -1,16 +1,12 @@
-import type { Chamado, StatusChamado } from '../tickets/dadosChamados'
-import {
-  classesPontoStatus,
-  classesPrioridade,
-  rotulosPrioridade,
-  rotulosStatus,
-} from '../tickets/apresentacaoChamado'
+import { Link } from 'react-router-dom'
+import type { Chamado, Status } from '../tickets/chamado'
+import { setPrioridade, setStatus } from '../tickets/apresentacaoChamado'
 import { contarChamados, ordenarFilaRisco } from '../tickets/regrasChamados'
 
-const resumoStatus: { status: StatusChamado; legenda: string }[] = [
+const resumoStatus: { status: Status; legenda: string }[] = [
   { status: 'aberto', legenda: 'abertos' },
   { status: 'em-andamento', legenda: 'em andamento' },
-  { status: 'resolvido', legenda: 'resolvidos' },
+  { status: 'finalizado', legenda: 'finalizados' },
 ]
 
 interface DashboardProps {
@@ -42,6 +38,12 @@ export function Dashboard({ chamados }: DashboardProps) {
           <p className="mt-2 text-sm text-[var(--cor-texto-secundario)]">
             Chamados organizados pela prioridade de atendimento.
           </p>
+          <Link
+            to="/ti/chamados"
+            className="mt-4 inline-flex rounded-md border border-[var(--cor-borda)] px-4 py-2 text-sm font-medium hover:bg-[var(--cor-hover)]"
+          >
+            Abrir fila de chamados
+          </Link>
         </header>
 
         <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[var(--cor-borda)] py-4 text-sm">
@@ -63,34 +65,37 @@ export function Dashboard({ chamados }: DashboardProps) {
           aria-label="Chamados da fila"
           className="divide-y divide-[var(--cor-borda)]"
         >
-          {chamadosOrdenados.map((chamado) => (
-            <li
-              key={chamado.id}
-              className={`grid gap-3 border-l-2 py-5 pl-4 sm:pl-5 md:grid-cols-[minmax(0,1fr)_7rem_9rem] md:items-center ${classesPrioridade[chamado.prioridade]}`}
-            >
-              <div className="min-w-0">
-                <div className="mb-1 text-xs text-[var(--cor-texto-secundario)]">
-                  <span>{chamado.id}</span>
+          {chamadosOrdenados.map((chamado) => {
+            const estiloPrioridade = setPrioridade(chamado.prioridade)
+            const estiloStatus = setStatus(chamado.status)
+
+            return (
+              <li
+                key={chamado.id}
+                className={`grid gap-3 border-l-2 py-5 pl-4 sm:pl-5 md:grid-cols-[minmax(0,1fr)_7rem_9rem] md:items-center ${estiloPrioridade.classe}`}
+              >
+                <div className="min-w-0">
+                  <div className="mb-1 text-xs text-[var(--cor-texto-secundario)]">
+                    <span>{chamado.id}</span>
+                  </div>
+                  <h3 className="font-medium leading-6">{chamado.titulo}</h3>
+                  <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
+                    Solicitante: {chamado.areaReq}
+                  </p>
                 </div>
-                <h3 className="font-medium leading-6">{chamado.titulo}</h3>
-                <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-                  Área solicitante: {chamado.areaSolicitante}
+
+                <p className="text-sm font-medium">{estiloPrioridade.nome}</p>
+
+                <p className="flex items-center gap-2 text-sm text-[var(--cor-texto-secundario)]">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 rounded-full ${estiloStatus.ponto}`}
+                  />
+                  {estiloStatus.nome}
                 </p>
-              </div>
-
-              <p className="text-sm font-medium">
-                {rotulosPrioridade[chamado.prioridade]}
-              </p>
-
-              <p className="flex items-center gap-2 text-sm text-[var(--cor-texto-secundario)]">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 rounded-full ${classesPontoStatus[chamado.status]}`}
-                />
-                {rotulosStatus[chamado.status]}
-              </p>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ol>
       </section>
     </div>
