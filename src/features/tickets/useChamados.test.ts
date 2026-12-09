@@ -2,23 +2,23 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useChamados } from './useChamados'
 
-describe('cadastro de chamados', () => {
+describe('fila da equipe de atendimento', () => {
   beforeEach(() => {
     localStorage.removeItem('deskhelp-chamados')
   })
 
-  it('mantém os dois chamados cadastrados em sequência', () => {
+  it('gera números diferentes para chamados cadastrados em sequência', () => {
     const { result } = renderHook(() => useChamados())
 
     act(() => {
       result.current.cadastrarChamado({
         titulo: 'Acesso ao sistema de ponto',
-        areaSolicitante: 'Recursos Humanos',
+        areaReq: 'Recursos Humanos',
         prioridade: 'alta',
       })
       result.current.cadastrarChamado({
         titulo: 'Impressora sem conexão',
-        areaSolicitante: 'Administração',
+        areaReq: 'Administração',
         prioridade: 'media',
       })
     })
