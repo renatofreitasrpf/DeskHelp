@@ -1,63 +1,94 @@
-import { z } from 'zod'
 import {
-  chamadosExemplo,
-  prioridadesChamado,
+  prioridades,
   type Chamado,
-} from './dadosChamados'
+  type PerfilDH,
+  type Prioridade,
+  type Status,
+} from './chamado'
+import { chamadosExemplo } from './chamadosExemplo'
 
-const CHAVE_CHAMADOS = 'deskhelp-chamados'
+const chaveChamados = 'deskhelp-chamados'
 
-export class ErroPersistenciaChamados extends Error {
+export class ErroAoSalvarChamados extends Error {
   constructor() {
     super('Não foi possível salvar os chamados no navegador.')
-    this.name = 'ErroPersistenciaChamados'
+    this.name = 'ErroAoSalvarChamados'
   }
 }
 
-const esquemaChamado = z.object({
-  id: z.string(),
-  titulo: z.string(),
-  areaSolicitante: z.string(),
-  prioridade: z.enum(prioridadesChamado),
-  status: z.enum(['aberto', 'em-andamento', 'resolvido']),
-})
-
-const esquemaChamados = z.array(esquemaChamado)
-
 export function carregarChamados() {
-  const dadosSalvos = localStorage.getItem(CHAVE_CHAMADOS)
+  const dadosSalvos = localStorage.getItem(chaveChamados)
 
   if (dadosSalvos === null) {
     return chamadosExemplo
   }
 
-  let chamadosDesconhecidos: unknown
-
   try {
-    chamadosDesconhecidos = JSON.parse(dadosSalvos)
+    const dados: unknown = JSON.parse(dadosSalvos)
+
+    if (!Array.isArray(dados)) {
+      throw new Error()
+    }
+
+    return dados.map((item): Chamado => {
+      if (!item || typeof item !== 'object') {
+        throw new Error()
+      }
+
+      const chamado = item as Record<string, unknown>
+      const areaReq =
+        typeof chamado.areaReq === 'string'
+          ? chamado.areaReq
+          : chamado.areaSolicitante
+      const reqId =
+        typeof chamado.reqId === 'string'
+          ? chamado.reqId
+          : chamado.solicitanteId
+      const quemConcluiu =
+        typeof chamado.madeBy === 'string'
+          ? chamado.madeBy
+          : chamado.concluidoPor
+      const madeBy =
+        quemConcluiu === 'ti' ||
+        quemConcluiu === 'suporte' ||
+        quemConcluiu === 'SuporteTI'
+          ? 'suporteTI'
+          : quemConcluiu
+      const status =
+        chamado.status === 'resolvido' ? 'finalizado' : chamado.status
+
+      if (
+        typeof chamado.id !== 'string' ||
+        typeof chamado.titulo !== 'string' ||
+        typeof areaReq !== 'string' ||
+        !prioridades.includes(chamado.prioridade as Prioridade) ||
+        !['aberto', 'em-andamento', 'finalizado'].includes(status as Status)
+      ) {
+        throw new Error()
+      }
+
+      return {
+        id: chamado.id,
+        titulo: chamado.titulo,
+        areaReq,
+        reqId: typeof reqId === 'string' ? reqId : null,
+        prioridade: chamado.prioridade as Prioridade,
+        status: status as Status,
+        madeBy:
+          madeBy === 'solicitante' || madeBy === 'suporteTI'
+            ? (madeBy as PerfilDH)
+            : null,
+      }
+    })
   } catch {
-    throw new Error(
-      'Os chamados salvos no navegador estão inválidos. Limpe os dados locais para continuar.',
-    )
+    throw new Error('Não consegui abrir os chamados guardados neste navegador.')
   }
-
-  const resultado = esquemaChamados.safeParse(chamadosDesconhecidos)
-
-  if (!resultado.success) {
-    throw new Error(
-      'Os chamados salvos no navegador estão inválidos. Limpe os dados locais para continuar.',
-    )
-  }
-
-  return resultado.data
 }
 
 export function salvarChamados(chamados: readonly Chamado[]) {
-  const dadosSerializados = JSON.stringify(chamados)
-
   try {
-    localStorage.setItem(CHAVE_CHAMADOS, dadosSerializados)
+    localStorage.setItem(chaveChamados, JSON.stringify(chamados))
   } catch {
-    throw new ErroPersistenciaChamados()
+    throw new ErroAoSalvarChamados()
   }
 }
