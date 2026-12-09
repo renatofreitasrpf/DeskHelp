@@ -1,10 +1,11 @@
-import type { Chamado, PrioridadeChamado, StatusChamado } from './dadosChamados'
-import { ordemPrioridade } from './apresentacaoChamado'
+import type { Chamado, Prioridade, Status } from './chamado'
+
+const ordemDaFila: Prioridade[] = ['urgente', 'alta', 'media', 'baixa']
 
 export interface FiltrosChamados {
   texto: string
-  status: StatusChamado | ''
-  prioridade: PrioridadeChamado | ''
+  status: Status | ''
+  prioridade: Prioridade | ''
 }
 
 export function textoRefatorado(texto: string) {
@@ -15,12 +16,11 @@ export function textoRefatorado(texto: string) {
 }
 
 export function ordenarFilaRisco(chamados: readonly Chamado[]): Chamado[] {
-  return [...chamados].sort((first, second) => {
-    const diferencaPrioridade =
-      ordemPrioridade[first.prioridade] - ordemPrioridade[second.prioridade]
-
-    return diferencaPrioridade
-  })
+  return [...chamados].sort(
+    (first, second) =>
+      ordemDaFila.indexOf(first.prioridade) -
+      ordemDaFila.indexOf(second.prioridade),
+  )
 }
 
 export function filtrarChamados(
@@ -31,7 +31,7 @@ export function filtrarChamados(
 
   return chamados.filter((chamado) => {
     const conteudoPesquisavel = textoRefatorado(
-      [chamado.id, chamado.titulo, chamado.areaSolicitante].join(' '),
+      [chamado.id, chamado.titulo, chamado.areaReq].join(' '),
     )
 
     return (
@@ -44,12 +44,12 @@ export function filtrarChamados(
 
 export function contarChamados(
   chamados: readonly Chamado[],
-): Record<StatusChamado, number> {
+): Record<Status, number> {
   return chamados.reduce(
     (total, chamado) => {
       total[chamado.status] += 1
       return total
     },
-    { aberto: 0, 'em-andamento': 0, resolvido: 0 },
+    { aberto: 0, 'em-andamento': 0, finalizado: 0 },
   )
 }

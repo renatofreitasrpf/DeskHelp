@@ -1,56 +1,106 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { Chamado, PrioridadeChamado, StatusChamado } from './dadosChamados'
-import {
-  classesPontoStatus,
-  classesPrioridade,
-  rotulosPrioridade,
-  rotulosStatus,
-} from './apresentacaoChamado'
+import type { Chamado, PerfilDH, Prioridade, Status } from './chamado'
+import { setPrioridade, setStatus } from './apresentacaoChamado'
 import { filtrarChamados } from './regrasChamados'
+import { ErroAoSalvarChamados } from './persistenciaChamados'
 
 interface ListaChamadosProps {
+  perfil: PerfilDH
   chamados: Chamado[]
+  aoAceitar: (id: string) => void
+  aoConcluir: (id: string, perfil: PerfilDH) => void
 }
 
-export function ListaChamados({ chamados }: ListaChamadosProps) {
+export function ListaChamados({
+  perfil,
+  chamados,
+  aoAceitar,
+  aoConcluir,
+}: ListaChamadosProps) {
   const [busca, setBusca] = useState('')
-  const [status, setStatus] = useState<StatusChamado | ''>('')
-  const [prioridade, setPrioridade] = useState<PrioridadeChamado | ''>('')
+  const [statusFiltro, setStatusFiltro] = useState<Status | ''>('')
+  const [prioridadeFiltro, setPrioridadeFiltro] = useState<Prioridade | ''>('')
+  const [erroDaAcao, setErroDaAcao] = useState('')
   const chamadosFiltrados = filtrarChamados(chamados, {
     texto: busca,
-    status,
-    prioridade,
+    status: statusFiltro,
+    prioridade: prioridadeFiltro,
   })
 
   function limparFiltros() {
     setBusca('')
-    setStatus('')
-    setPrioridade('')
+    setStatusFiltro('')
+    setPrioridadeFiltro('')
   }
+
+  function aceitarChamado(chamado: Chamado) {
+    setErroDaAcao('')
+
+    try {
+      aoAceitar(chamado.id)
+    } catch (erro) {
+      if (!(erro instanceof ErroAoSalvarChamados)) {
+        throw erro
+      }
+
+      setErroDaAcao(
+        'Não foi possível aceitar o chamado. Tente novamente mais tarde.',
+      )
+    }
+  }
+
+  function confirmarConclusao(chamado: Chamado) {
+    if (!window.confirm(`Marcar o chamado ${chamado.id} como concluído?`)) {
+      return
+    }
+
+    setErroDaAcao('')
+
+    try {
+      aoConcluir(chamado.id, perfil)
+    } catch (erro) {
+      if (!(erro instanceof ErroAoSalvarChamados)) {
+        throw erro
+      }
+
+      setErroDaAcao(
+        'Não foi possível concluir o chamado. Tente novamente mais tarde.',
+      )
+    }
+  }
+
+  const tituloLista =
+    perfil === 'suporteTI' ? 'Fila da equipe de TI' : 'Meus chamados'
 
   return (
     <section aria-labelledby="tickets-title" className="mx-auto max-w-5xl">
       <header className="border-b border-[var(--cor-borda)] pb-5">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-deskhelp-600">
-          Central de suporte
+          {perfil === 'suporteTI'
+            ? 'Central de suporte'
+            : 'Portal do solicitante'}
         </p>
         <h2
           id="tickets-title"
           className="mt-2 text-2xl font-semibold tracking-tight"
         >
-          Lista de chamados
+          {tituloLista}
         </h2>
         <p className="mt-2 text-sm text-[var(--cor-texto-secundario)]">
-          Pesquise pelo número, assunto ou área solicitante.
+          {perfil === 'suporteTI'
+            ? 'Pesquise pelo número, assunto ou área do chamado.'
+            : 'Aqui ficam os chamados que você abriu neste navegador.'}
         </p>
-        <Link
-          to="/chamados/novo"
-          className="mt-4 inline-flex rounded-md bg-deskhelp-600 px-4 py-2 text-sm font-medium text-white hover:brightness-90"
-        >
-          Novo chamado
-        </Link>
+        {perfil === 'solicitante' && (
+          <Link
+            to="/solicitante/chamados/novo"
+            className="mt-4 inline-flex botao-principal hover:brightness-90"
+          >
+            Abrir chamado
+          </Link>
+        )}
       </header>
 
       <div className="grid gap-3 border-b border-[var(--cor-borda)] py-5 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
@@ -75,18 +125,18 @@ export function ListaChamados({ chamados }: ListaChamadosProps) {
             Filtrar por status
           </span>
           <select
-            value={status}
+            value={statusFiltro}
             onChange={(event) =>
-              setStatus(event.currentTarget.value as StatusChamado | '')
+              setStatusFiltro(event.currentTarget.value as Status | '')
             }
             className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-3 text-sm text-[var(--cor-texto)] outline-none"
           >
             <option value="">Todos os status</option>
-            <option value="aberto">{rotulosStatus.aberto}</option>
+            <option value="aberto">{setStatus('aberto').nome}</option>
             <option value="em-andamento">
-              {rotulosStatus['em-andamento']}
+              {setStatus('em-andamento').nome}
             </option>
-            <option value="resolvido">{rotulosStatus.resolvido}</option>
+            <option value="finalizado">{setStatus('finalizado').nome}</option>
           </select>
         </label>
 
@@ -95,17 +145,17 @@ export function ListaChamados({ chamados }: ListaChamadosProps) {
             Filtrar por prioridade
           </span>
           <select
-            value={prioridade}
+            value={prioridadeFiltro}
             onChange={(event) =>
-              setPrioridade(event.currentTarget.value as PrioridadeChamado | '')
+              setPrioridadeFiltro(event.currentTarget.value as Prioridade | '')
             }
             className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-3 text-sm text-[var(--cor-texto)] outline-none"
           >
             <option value="">Todas as prioridades</option>
-            <option value="urgente">{rotulosPrioridade.urgente}</option>
-            <option value="alta">{rotulosPrioridade.alta}</option>
-            <option value="media">{rotulosPrioridade.media}</option>
-            <option value="baixa">{rotulosPrioridade.baixa}</option>
+            <option value="urgente">{setPrioridade('urgente').nome}</option>
+            <option value="alta">{setPrioridade('alta').nome}</option>
+            <option value="media">{setPrioridade('media').nome}</option>
+            <option value="baixa">{setPrioridade('baixa').nome}</option>
           </select>
         </label>
       </div>
@@ -125,49 +175,102 @@ export function ListaChamados({ chamados }: ListaChamadosProps) {
           aria-label="Resultados dos chamados"
           className="divide-y divide-[var(--cor-borda)]"
         >
-          {chamadosFiltrados.map((chamado) => (
-            <li
-              key={chamado.id}
-              className={`grid gap-3 border-l-2 py-5 pl-4 sm:pl-5 md:grid-cols-[minmax(0,1fr)_7rem_9rem] md:items-center ${classesPrioridade[chamado.prioridade]}`}
-            >
-              <div className="min-w-0">
-                <p className="mb-1 text-xs text-[var(--cor-texto-secundario)]">
-                  {chamado.id}
-                </p>
-                <h3 className="font-medium leading-6">{chamado.titulo}</h3>
-                <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-                  Área solicitante: {chamado.areaSolicitante}
-                </p>
-              </div>
+          {chamadosFiltrados.map((chamado) => {
+            const estiloPrioridade = setPrioridade(chamado.prioridade)
+            const estiloStatus = setStatus(chamado.status)
 
-              <p className="text-sm font-medium">
-                {rotulosPrioridade[chamado.prioridade]}
-              </p>
+            return (
+              <li
+                key={chamado.id}
+                className={`grid gap-3 border-l-2 py-5 pl-4 sm:pl-5 md:grid-cols-[minmax(0,1fr)_7rem_9rem_auto] md:items-center ${estiloPrioridade.classe}`}
+              >
+                <div className="min-w-0">
+                  <p className="mb-1 text-xs text-[var(--cor-texto-secundario)]">
+                    {chamado.id}
+                  </p>
+                  <h3 className="font-medium leading-6">{chamado.titulo}</h3>
+                  <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
+                    Solicitante: {chamado.areaReq}
+                  </p>
+                  {chamado.madeBy && (
+                    <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
+                      Concluído por:{' '}
+                      {chamado.madeBy === 'suporteTI'
+                        ? 'Equipe de TI'
+                        : 'Solicitante'}
+                    </p>
+                  )}
+                </div>
 
-              <p className="flex items-center gap-2 text-sm text-[var(--cor-texto-secundario)]">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 rounded-full ${classesPontoStatus[chamado.status]}`}
-                />
-                {rotulosStatus[chamado.status]}
-              </p>
-            </li>
-          ))}
+                <p className="text-sm font-medium"> {estiloPrioridade.nome}</p>
+
+                <p className="flex items-center gap-2 text-sm text-[var(--cor-texto-secundario)]">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 rounded-full ${estiloStatus.ponto}`}
+                  />
+                  {estiloStatus.nome}
+                </p>
+
+                {chamado.status !== 'finalizado' && (
+                  <div className="flex flex-wrap gap-3 text-sm">
+                    {perfil === 'suporteTI' && chamado.status === 'aberto' && (
+                      <button
+                        type="button"
+                        aria-label={`Aceitar chamado ${chamado.id}`}
+                        onClick={() => aceitarChamado(chamado)}
+                        className="font-medium text-deskhelp-600 underline underline-offset-4"
+                      >
+                        Aceitar
+                      </button>
+                    )}
+                    {perfil === 'suporteTI' && (
+                      <Link
+                        to={`/ti/chamados/${encodeURIComponent(chamado.id)}/editar`}
+                        aria-label={`Editar chamado ${chamado.id}`}
+                        className="font-medium text-deskhelp-600 underline underline-offset-4"
+                      >
+                        Editar
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={`Concluir chamado ${chamado.id}`}
+                      onClick={() => confirmarConclusao(chamado)}
+                      className="font-medium text-[var(--cor-texto-secundario)] underline underline-offset-4"
+                    >
+                      Concluir
+                    </button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ol>
       ) : (
         <div className="border-b border-[var(--cor-borda)] py-10 text-center">
           <p className="font-medium">Nenhum chamado encontrado</p>
           <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-            Altere a busca e/ou os filtros.
+            {perfil === 'suporteTI'
+              ? 'Altere a busca e/ou os filtros.'
+              : 'Os chamados que você abrir aparecerão aqui.'}
           </p>
-          <button
-            type="button"
-            onClick={limparFiltros}
-            className="mt-4 text-sm font-medium text-deskhelp-600 underline underline-offset-4"
-          >
-            Limpar filtros
-          </button>
+          {chamados.length > 0 && (
+            <button
+              type="button"
+              onClick={limparFiltros}
+              className="mt-4 text-sm font-medium text-deskhelp-600 underline underline-offset-4"
+            >
+              Limpar filtros
+            </button>
+          )}
         </div>
+      )}
+
+      {erroDaAcao && (
+        <p role="alert" className="mt-4 text-sm text-red-600">
+          {erroDaAcao}
+        </p>
       )}
     </section>
   )

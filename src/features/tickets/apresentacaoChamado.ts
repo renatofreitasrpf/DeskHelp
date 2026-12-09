@@ -1,34 +1,25 @@
-import type { PrioridadeChamado, StatusChamado } from './dadosChamados'
+import type { Prioridade, Status } from './chamado'
 
-export const rotulosPrioridade: Record<PrioridadeChamado, string> = {
-  baixa: 'Baixa',
-  media: 'Média',
-  alta: 'Alta',
-  urgente: 'Urgente',
+export function setPrioridade(prioridade: Prioridade) {
+  switch (prioridade) {
+    case 'baixa':
+      return { nome: 'Baixa', classe: 'prioridade-baixa' }
+    case 'media':
+      return { nome: 'Média', classe: 'prioridade-media' }
+    case 'alta':
+      return { nome: 'Alta', classe: 'prioridade-alta' }
+    case 'urgente':
+      return { nome: 'Urgente', classe: 'prioridade-urgente' }
+  }
 }
 
-export const ordemPrioridade: Record<PrioridadeChamado, number> = {
-  urgente: 0,
-  alta: 1,
-  media: 2,
-  baixa: 3,
-}
-
-export const classesPrioridade: Record<PrioridadeChamado, string> = {
-  baixa: 'border-l-slate-300',
-  media: 'border-l-blue-500',
-  alta: 'border-l-amber-500',
-  urgente: 'border-l-red-600',
-}
-
-export const rotulosStatus: Record<StatusChamado, string> = {
-  aberto: 'Aberto',
-  'em-andamento': 'Em andamento',
-  resolvido: 'Resolvido',
-}
-
-export const classesPontoStatus: Record<StatusChamado, string> = {
-  aberto: 'bg-blue-600',
-  'em-andamento': 'bg-amber-500',
-  resolvido: 'bg-emerald-600',
+export function setStatus(status: Status) {
+  switch (status) {
+    case 'aberto':
+      return { nome: 'Aberto', ponto: 'status-aberto' }
+    case 'em-andamento':
+      return { nome: 'Em andamento', ponto: 'status-em-andamento' }
+    case 'finalizado':
+      return { nome: 'Finalizado', ponto: 'status-finalizado' }
+  }
 }

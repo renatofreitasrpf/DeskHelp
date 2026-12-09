@@ -1,29 +1,39 @@
 # DeskHelp
 
-Estou criando o DeskHelp para praticar React e TypeScript com uma central simples de chamados de TI. O projeto ainda está no começo: por enquanto, tem o layout e uma fila preenchida com exemplos fictícios.
+Estou usando o DeskHelp para praticar React e TypeScript. A ideia é simples: alguém abre um chamado de TI e acompanha o atendimento até resolver.
 
-## O que já funciona
+## Quem usa
 
-- Layout que se adapta a telas menores.
-- Tema claro e escuro, com a escolha salva no navegador.
-- Fila de chamados ordenada por prioridade.
-- Lista de chamados com busca e filtros por status e prioridade.
-- Cadastro de chamados com validação e salvamento no navegador.
+Na tela inicial, escolha uma das contas disponíveis:
 
-## Próximas etapas
+- Marina Lopes entra como solicitante.
+- Paulo Nunes entra pela área de TI.
 
-- Editar e remover chamados.
-- Adicionar uma tela com os detalhes de cada chamado.
+Ainda não existe sistema de login. A conta escolhida fica guardada no navegador apenas para demonstrar os dois tipos de uso.
 
-## Ferramentas
+## Funções
+
+Quem abre chamado pode cadastrar uma solicitação, acompanhar os chamados que fez e marcar a conclusão.
+
+Na área de TI dá para ver toda a fila, aceitar chamados abertos e alterar chamados que ainda não foram concluídos. Quando um chamado é concluído, o sistema guarda se foi pela TI ou pelo solicitante.
+
+Também dá para filtrar por status ou prioridade e alternar entre tema claro e escuro.
+
+## Próximos passos
+
+- Exclusão de chamados.
+- Criar uma tela com os detalhes.
+- Guardar os dados em um banco e adicionar login.
+
+## Tecnologias
 
 - React e TypeScript
 - Vite
 - Tailwind CSS
-- Lucide React
-- Vitest e Testing Library
+- Lucide
+- Vitest + Testing Library
 
-## Rodar no computador
+## Executar
 
 ```bash
 git clone https://github.com/renatofreitasrpf/DeskHelp.git
@@ -40,7 +50,7 @@ npm run lint
 npm run build
 ```
 
-Não há backend. A fila inicial usa exemplos fictícios; os novos chamados ficam salvos no navegador e não são sincronizados entre dispositivos.
+Os chamados ficam no `localStorage` deste navegador. Não há sincronização entre computadores. Os pré-registros são apenas exemplos.
 
 ## Licença
 
