@@ -1,13 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import 'tailwindcss';
-
-@custom-variant dark (&:where([data-theme='escuro'], [data-theme='escuro'] *));
-
-@theme {
-  --font-sans: 'Inter', Arial, sans-serif;
-
-  --color-deskhelp-600: #4f46e5;
-}
 
 :root {
   font-synthesis: none;
