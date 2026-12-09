@@ -1,17 +1,51 @@
-import { LayoutDashboard, TicketCheck, LifeBuoy, X } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import {
+  ArrowLeftRight,
+  FilePlus2,
+  LayoutDashboard,
+  LifeBuoy,
+  TicketCheck,
+  X,
+} from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import type { PerfilDH } from '../../features/tickets/chamado'
 
 interface SidebarProps {
+  perfil: PerfilDH
   menuLateralAberto: boolean
   aoFecharMenu: () => void
 }
 
-const itensNavegacaoSuporte = [
-  { label: 'Visão geral', icon: LayoutDashboard, to: '/', end: true },
-  { label: 'Chamados', icon: TicketCheck, to: '/chamados', end: false },
-]
+export function Sidebar({
+  perfil,
+  menuLateralAberto,
+  aoFecharMenu,
+}: SidebarProps) {
+  const itensNavegacao =
+    perfil === 'suporteTI'
+      ? [
+          { label: 'Visão geral', icon: LayoutDashboard, to: '/ti', end: true },
+          {
+            label: 'Todos os chamados',
+            icon: TicketCheck,
+            to: '/ti/chamados',
+            end: false,
+          },
+        ]
+      : [
+          {
+            label: 'Meus chamados',
+            icon: TicketCheck,
+            to: '/solicitante/chamados',
+            end: true,
+          },
+          {
+            label: 'Novo chamado',
+            icon: FilePlus2,
+            to: '/solicitante/chamados/novo',
+            end: false,
+          },
+        ]
 
-export function Sidebar({ menuLateralAberto, aoFecharMenu }: SidebarProps) {
   return (
     <>
       {menuLateralAberto && (
@@ -46,14 +80,18 @@ export function Sidebar({ menuLateralAberto, aoFecharMenu }: SidebarProps) {
         </div>
 
         <nav
-          aria-label="Navegação da central de suporte"
+          aria-label={
+            perfil === 'suporteTI'
+              ? 'Navegação da equipe de TI'
+              : 'Navegação do solicitante'
+          }
           className="flex-1 px-3 py-4"
         >
           <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--cor-texto-secundario)]">
-            Suporte de TI
+            {perfil === 'suporteTI' ? 'Equipe de TI' : 'Solicitante'}
           </p>
           <ul className="space-y-1">
-            {itensNavegacaoSuporte.map(({ label, icon: Icon, to, end }) => (
+            {itensNavegacao.map(({ label, icon: Icon, to, end }) => (
               <li key={label}>
                 <NavLink
                   to={to}
@@ -74,6 +112,14 @@ export function Sidebar({ menuLateralAberto, aoFecharMenu }: SidebarProps) {
             ))}
           </ul>
         </nav>
+        <Link
+          to="/"
+          onClick={aoFecharMenu}
+          className="mx-3 mb-4 flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-[var(--cor-texto-secundario)] hover:bg-[var(--cor-hover)] hover:text-[var(--cor-texto)]"
+        >
+          <ArrowLeftRight aria-hidden="true" size={18} />
+          Trocar usuário
+        </Link>
       </aside>
     </>
   )

@@ -1,7 +1,10 @@
 import { Menu, Moon, Sun } from 'lucide-react'
+import type { PerfilDH } from '../../features/tickets/chamado'
 
 interface HeaderProps {
   tituloPagina: string
+  perfil: PerfilDH | null
+  nomeUsuario: string | null
   tema: 'claro' | 'escuro'
   aoAbrirMenu: () => void
   aoAlternarTema: () => void
@@ -9,17 +12,26 @@ interface HeaderProps {
 
 export function Header({
   tituloPagina,
+  perfil,
+  nomeUsuario,
   tema,
   aoAbrirMenu,
   aoAlternarTema,
 }: HeaderProps) {
+  const nomesUsuario = nomeUsuario?.trim().split(/\s+/) ?? []
+  const iniciaisUsuario = nomesUsuario
+    .slice(0, 2)
+    .map((nome) => nome.charAt(0))
+    .join('')
+    .toUpperCase()
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-4 backdrop-blur-sm md:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] px-4 backdrop-blur-sm dark:bg-[var(--cor-bg-escuro)] md:px-8">
       <div className="flex items-center gap-3">
         <button
           type="button"
           aria-label="Abrir navegação"
-          className="flex size-9 items-center justify-center rounded-md text-[var(--cor-texto-secundario)] md:hidden"
+          className="botao-cabecalho md:hidden"
           onClick={aoAbrirMenu}
         >
           <Menu aria-hidden="true" size={20} />
@@ -31,11 +43,9 @@ export function Header({
         <button
           type="button"
           aria-label={
-            tema === 'claro'
-              ? 'Ativar tema escuro'
-              : 'Ativar tema claro'
+            tema === 'claro' ? 'Ativar tema escuro' : 'Ativar tema claro'
           }
-          className="flex size-9 items-center justify-center rounded-md border border-[var(--cor-borda)] text-[var(--cor-texto-secundario)]"
+          className="botao-cabecalho border border-[var(--cor-borda)]"
           onClick={aoAlternarTema}
         >
           {tema === 'claro' ? (
@@ -44,13 +54,20 @@ export function Header({
             <Sun aria-hidden="true" size={18} />
           )}
         </button>
-        <div
-          role="img"
-          aria-label="Equipe de TI"
-          className="flex size-9 items-center justify-center rounded-full bg-[var(--cor-hover)] text-xs font-bold text-deskhelp-600"
-        >
-          TI
-        </div>
+        {perfil && nomeUsuario && (
+          <div className="flex items-center gap-2">
+            <span className="hidden max-w-40 truncate text-sm font-medium sm:block">
+              {nomeUsuario}
+            </span>
+            <div
+              role="img"
+              aria-label={`Usuário atual: ${nomeUsuario}`}
+              className="flex size-9 items-center justify-center rounded-full bg-[var(--cor-hover)] text-xs font-bold text-deskhelp-600"
+            >
+              {iniciaisUsuario}
+            </div>
+          </div>
+        )}
       </div>
     </header>
   )

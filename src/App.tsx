@@ -1,6 +1,10 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
+import { SelecionarUsuario } from './features/access/SelecionarUsuario'
+import { usuariosDemonstracao } from './features/access/usuariosDemonstracao'
 import { Dashboard } from './features/dashboard/Dashboard'
+import { EditarChamado } from './features/tickets/EditarChamado'
 import { ListaChamados } from './features/tickets/ListaChamados'
 import { NovoChamado } from './features/tickets/NovoChamado'
 import { useChamados } from './features/tickets/useChamados'
@@ -14,7 +18,7 @@ function PaginaNaoEncontrada() {
       </p>
       <Link
         to="/"
-        className="mt-5 inline-flex rounded-md bg-deskhelp-600 px-4 py-2 text-sm font-medium text-white hover:brightness-90"
+        className="mt-5 inline-flex botao-principal hover:brightness-90"
       >
         Voltar
       </Link>
@@ -23,20 +27,98 @@ function PaginaNaoEncontrada() {
 }
 
 function App() {
-  const { chamados, cadastrarChamado } = useChamados()
+  const [usuarioAtualId, setUsuarioAtualId] = useState(() =>
+    localStorage.getItem('deskhelp-usuario-atual'),
+  )
+  const usuarioAtual =
+    usuariosDemonstracao.find((usuario) => usuario.id === usuarioAtualId) ??
+    null
+  const reqId =
+    usuarioAtual?.perfil === 'solicitante'
+      ? (localStorage.getItem('deskhelp-id-solicitante') ?? usuarioAtual.id)
+      : null
+  const {
+    chamados,
+    cadastrarChamado,
+    editarChamado,
+    aceitarChamado,
+    concluirChamado,
+  } = useChamados()
+
+  function selecionarUsuario(usuarioId: string) {
+    localStorage.setItem('deskhelp-usuario-atual', usuarioId)
+    setUsuarioAtualId(usuarioId)
+  }
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AppShell>
+      <AppShell nomeUsuario={usuarioAtual?.nome.split(' - ')[0] ?? null}>
         <Routes>
-          <Route path="/" element={<Dashboard chamados={chamados} />} />
           <Route
-            path="/chamados"
-            element={<ListaChamados chamados={chamados} />}
+            path="/"
+            element={<SelecionarUsuario aoSelecionar={selecionarUsuario} />}
           />
           <Route
-            path="/chamados/novo"
-            element={<NovoChamado aoCadastrar={cadastrarChamado} />}
+            path="/ti"
+            element={
+              usuarioAtual?.perfil === 'suporteTI' ? (
+                <Dashboard chamados={chamados} />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+          <Route
+            path="/ti/chamados"
+            element={
+              usuarioAtual?.perfil === 'suporteTI' ? (
+                <ListaChamados
+                  perfil="suporteTI"
+                  chamados={chamados}
+                  aoAceitar={aceitarChamado}
+                  aoConcluir={concluirChamado}
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+          <Route
+            path="/solicitante/chamados"
+            element={
+              reqId ? (
+                <ListaChamados
+                  perfil="solicitante"
+                  chamados={chamados.filter(
+                    (chamado) => chamado.reqId === reqId,
+                  )}
+                  aoAceitar={aceitarChamado}
+                  aoConcluir={concluirChamado}
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+          <Route
+            path="/solicitante/chamados/novo"
+            element={
+              reqId ? (
+                <NovoChamado reqId={reqId} aoCadastrar={cadastrarChamado} />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+          <Route
+            path="/ti/chamados/:id/editar"
+            element={
+              usuarioAtual?.perfil === 'suporteTI' ? (
+                <EditarChamado chamados={chamados} aoEditar={editarChamado} />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
           />
           <Route path="*" element={<PaginaNaoEncontrada />} />
         </Routes>
