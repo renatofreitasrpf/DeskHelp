@@ -1,9 +1,6 @@
-import type { Chamado } from './dadosChamados'
+import type { Chamado } from './chamado'
 
-export type DadosNovoChamado = Pick<
-  Chamado,
-  'titulo' | 'areaSolicitante' | 'prioridade'
->
+export type DadosChamado = Pick<Chamado, 'titulo' | 'areaReq' | 'prioridade'>
 
 function gerarProximoChamado(chamados: readonly Chamado[]) {
   let maior = 1000
@@ -26,11 +23,14 @@ function gerarProximoChamado(chamados: readonly Chamado[]) {
 
 export function criarChamado(
   chamados: readonly Chamado[],
-  dados: DadosNovoChamado,
+  dados: DadosChamado,
+  reqId: string | null = null,
 ): Chamado {
   return {
     id: gerarProximoChamado(chamados),
     ...dados,
+    reqId,
     status: 'aberto',
+    madeBy: null,
   }
 }
