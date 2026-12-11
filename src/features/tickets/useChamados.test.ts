@@ -4,7 +4,7 @@ import { useChamados } from './useChamados'
 
 describe('fila da equipe de atendimento', () => {
   beforeEach(() => {
-    localStorage.removeItem('deskhelp-chamados')
+    localStorage.removeItem('chamados')
   })
 
   it('gera números diferentes para chamados cadastrados em sequência', () => {
@@ -13,12 +13,12 @@ describe('fila da equipe de atendimento', () => {
     act(() => {
       result.current.cadastrarChamado({
         titulo: 'Acesso ao sistema de ponto',
-        areaReq: 'Recursos Humanos',
+        setorSolicitante: 'Recursos Humanos',
         prioridade: 'alta',
       })
       result.current.cadastrarChamado({
         titulo: 'Impressora sem conexão',
-        areaReq: 'Administração',
+        setorSolicitante: 'Administração',
         prioridade: 'media',
       })
     })
@@ -29,7 +29,7 @@ describe('fila da equipe de atendimento', () => {
     ])
 
     const chamadosSalvos = JSON.parse(
-      localStorage.getItem('deskhelp-chamados') ?? '[]',
+      localStorage.getItem('chamados') ?? '[]',
     )
     expect(chamadosSalvos).toEqual(result.current.chamados)
   })

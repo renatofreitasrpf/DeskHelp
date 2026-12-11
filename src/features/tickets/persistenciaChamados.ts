@@ -1,13 +1,160 @@
 import {
-  prioridades,
+  type SetorSolicitante,
+  type AcaoHistorico,
+  type Atividade,
   type Chamado,
-  type PerfilDH,
+  type Comentario,
   type Prioridade,
   type Status,
 } from './chamado'
 import { chamadosExemplo } from './chamadosExemplo'
 
-const chaveChamados = 'deskhelp-chamados'
+const chaveChamados = 'chamados'
+
+function ehObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor)
+}
+
+function ehPerfil(valor: unknown): valor is 'solicitante' | 'suporteTI' {
+  return valor === 'solicitante' || valor === 'suporteTI'
+}
+
+function ehPrioridade(valor: unknown): valor is Prioridade {
+  return (
+    valor === 'baixa' ||
+    valor === 'media' ||
+    valor === 'alta' ||
+    valor === 'urgente'
+  )
+}
+
+function ehStatus(valor: unknown): valor is Status {
+  return (
+    valor === 'aberto' || valor === 'em-andamento' || valor === 'finalizado'
+  )
+}
+
+function ehSetorSolicitante(valor: unknown): valor is SetorSolicitante {
+  return (
+    valor === 'Administração' ||
+    valor === 'Comercial' ||
+    valor === 'Financeiro' ||
+    valor === 'Recepção' ||
+    valor === 'Recursos Humanos'
+  )
+}
+
+function ehAcaoHistorico(valor: unknown): valor is AcaoHistorico {
+  return (
+    valor === 'criado' ||
+    valor === 'editado' ||
+    valor === 'aceito' ||
+    valor === 'finalizado' ||
+    valor === 'comentado'
+  )
+}
+
+function ehDataValida(valor: unknown): valor is string {
+  return typeof valor === 'string' && !Number.isNaN(Date.parse(valor))
+}
+
+function carregarLista<T>(
+  valor: unknown,
+  carregarItem: (item: unknown) => T,
+): T[] {
+  if (valor === undefined) {
+    return []
+  }
+  if (!Array.isArray(valor)) {
+    throw new Error()
+  }
+
+  return valor.map(carregarItem)
+}
+
+function carregarComentario(valor: unknown): Comentario {
+  if (!ehObjeto(valor)) {
+    throw new Error()
+  }
+
+  const autor = normalizarPerfil(valor.autor)
+
+  if (
+    typeof valor.id !== 'string' ||
+    typeof valor.texto !== 'string' ||
+    autor === null ||
+    !ehDataValida(valor.criadoEm)
+  ) {
+    throw new Error()
+  }
+
+  return {
+    id: valor.id,
+    texto: valor.texto,
+    autor,
+    criadoEm: valor.criadoEm,
+  }
+}
+
+function carregarAtividade(valor: unknown): Atividade {
+  if (!ehObjeto(valor)) {
+    throw new Error()
+  }
+
+  const autor = normalizarPerfil(valor.autor)
+
+  if (
+    typeof valor.id !== 'string' ||
+    !ehAcaoHistorico(valor.acao) ||
+    autor === null ||
+    !ehDataValida(valor.criadoEm)
+  ) {
+    throw new Error()
+  }
+
+  return {
+    id: valor.id,
+    acao: valor.acao,
+    autor,
+    criadoEm: valor.criadoEm,
+  }
+}
+
+function normalizarPerfil(valor: unknown): 'solicitante' | 'suporteTI' | null {
+  return ehPerfil(valor) ? valor : null
+}
+
+function carregarChamado(valor: unknown): Chamado {
+  if (!ehObjeto(valor)) {
+    throw new Error()
+  }
+
+  if (
+    typeof valor.id !== 'string' ||
+    typeof valor.titulo !== 'string' ||
+    !ehSetorSolicitante(valor.setorSolicitante) ||
+    !(typeof valor.reqId === 'string' || valor.reqId === null) ||
+    !ehPrioridade(valor.prioridade) ||
+    !ehStatus(valor.status) ||
+    !(typeof valor.concluidoPor === 'string' || valor.concluidoPor === null) ||
+    !(typeof valor.concluidoEm === 'string' || valor.concluidoEm === null)
+  ) {
+    throw new Error()
+  }
+
+  return {
+    id: valor.id,
+    titulo: valor.titulo,
+    setorSolicitante: valor.setorSolicitante,
+    reqId: valor.reqId,
+    prioridade: valor.prioridade,
+    status: valor.status,
+    concluidoPor: valor.concluidoPor,
+    concluidoEm: valor.concluidoEm,
+    comentarios: carregarLista(valor.comentarios, carregarComentario),
+    historico: carregarLista(valor.historico, carregarAtividade),
+  }
+}
 
 export class ErroAoSalvarChamados extends Error {
   constructor() {
@@ -30,56 +177,7 @@ export function carregarChamados() {
       throw new Error()
     }
 
-    return dados.map((item): Chamado => {
-      if (!item || typeof item !== 'object') {
-        throw new Error()
-      }
-
-      const chamado = item as Record<string, unknown>
-      const areaReq =
-        typeof chamado.areaReq === 'string'
-          ? chamado.areaReq
-          : chamado.areaSolicitante
-      const reqId =
-        typeof chamado.reqId === 'string'
-          ? chamado.reqId
-          : chamado.solicitanteId
-      const quemConcluiu =
-        typeof chamado.madeBy === 'string'
-          ? chamado.madeBy
-          : chamado.concluidoPor
-      const madeBy =
-        quemConcluiu === 'ti' ||
-        quemConcluiu === 'suporte' ||
-        quemConcluiu === 'SuporteTI'
-          ? 'suporteTI'
-          : quemConcluiu
-      const status =
-        chamado.status === 'resolvido' ? 'finalizado' : chamado.status
-
-      if (
-        typeof chamado.id !== 'string' ||
-        typeof chamado.titulo !== 'string' ||
-        typeof areaReq !== 'string' ||
-        !prioridades.includes(chamado.prioridade as Prioridade) ||
-        !['aberto', 'em-andamento', 'finalizado'].includes(status as Status)
-      ) {
-        throw new Error()
-      }
-
-      return {
-        id: chamado.id,
-        titulo: chamado.titulo,
-        areaReq,
-        reqId: typeof reqId === 'string' ? reqId : null,
-        prioridade: chamado.prioridade as Prioridade,
-        status: status as Status,
-        madeBy:
-          madeBy === 'solicitante' || madeBy === 'suporteTI'
-            ? (madeBy as PerfilDH)
-            : null,
-      }
-    })
+    return dados.map(carregarChamado)
   } catch {
     throw new Error('Não consegui abrir os chamados guardados neste navegador.')
   }

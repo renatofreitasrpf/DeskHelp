@@ -1,42 +1,64 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { carregarChamados } from './persistenciaChamados'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { chamadosExemplo } from './chamadosExemplo'
+import {
+  carregarChamados,
+  ErroAoSalvarChamados,
+  salvarChamados,
+} from './persistenciaChamados'
 
-describe('chamados salvos no navegador', () => {
+const chaveChamados = 'chamados'
+
+describe('armazena e restaura chamados', () => {
   beforeEach(() => {
-    localStorage.removeItem('deskhelp-chamados')
+    localStorage.clear()
   })
 
-  it('completa os dados de chamados guardados em versões anteriores', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('caso: não há chamados salvos', () => {
+    expect(carregarChamados()).toBe(chamadosExemplo)
+  })
+
+  it('rejeita chamado de uma área que não existe', () => {
     localStorage.setItem(
-      'deskhelp-chamados',
+      chaveChamados,
       JSON.stringify([
         {
           id: 'HD | 1041',
-          titulo: 'Nao consigo entra na folha de pagamento',
-          areaSolicitante: 'Recursos Humanos',
-          solicitanteId: 'marina-lopes',
-          areaResponsavel: 'Suporte de TI',
+          titulo: 'Acesso',
+          setorSolicitante: 'Suporte de TI',
           prioridade: 'alta',
-          status: 'resolvido',
-          concluidoPor: 'ti',
+          status: 'aberto',
         },
       ]),
     )
 
-    expect(carregarChamados()[0]).toMatchObject({
-      areaReq: 'Recursos Humanos',
-      reqId: 'marina-lopes',
-      status: 'finalizado',
-      madeBy: 'suporteTI',
-    })
-    expect(carregarChamados()[0]).not.toHaveProperty('areaResponsavel')
+    expect(() => carregarChamados()).toThrow(
+      'Não consegui abrir os chamados guardados neste navegador.',
+    )
   })
 
-  it('avisa quando os dados guardados foram corrompidos', () => {
-    localStorage.setItem('deskhelp-chamados', '{registro incompleto')
+  it('avisa que os dados salvos estão quebrados', () => {
+    localStorage.setItem(chaveChamados, '{registro incompleto')
 
     expect(() => carregarChamados()).toThrow(
       'Não consegui abrir os chamados guardados neste navegador.',
     )
+  })
+
+  it('mantém os dados iguais depois de salvar e carregar', () => {
+    salvarChamados(chamadosExemplo)
+
+    expect(carregarChamados()).toEqual(chamadosExemplo)
+  })
+
+  it('avisa quando o navegador não permite gravar', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('Armazenamento indisponível')
+    })
+
+    expect(() => salvarChamados(chamadosExemplo)).toThrow(ErroAoSalvarChamados)
   })
 })

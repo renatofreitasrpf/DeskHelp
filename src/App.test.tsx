@@ -16,9 +16,10 @@ async function entrarComo(
 
 describe('DeskHelp', () => {
   beforeEach(() => {
-    localStorage.removeItem('deskhelp-chamados')
+    localStorage.removeItem('chamados')
     localStorage.removeItem('deskhelp-id-solicitante')
     localStorage.removeItem('deskhelp-usuario-atual')
+    localStorage.removeItem('tema-deskhelp')
     window.history.replaceState({}, '', '/')
   })
 
@@ -27,6 +28,23 @@ describe('DeskHelp', () => {
 
     expect(
       screen.getByRole('heading', { name: 'Entrar no DeskHelp' }),
+    ).toBeInTheDocument()
+  })
+
+  it('alterna o tema e mantém a escolha após recarregar', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Ativar tema escuro' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'escuro')
+    expect(localStorage.getItem('tema-deskhelp')).toBe('escuro')
+
+    unmount()
+    render(<App />)
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'escuro')
+    expect(
+      screen.getByRole('button', { name: 'Ativar tema claro' }),
     ).toBeInTheDocument()
   })
 
@@ -196,6 +214,81 @@ describe('DeskHelp', () => {
     expect(linhaDoChamado?.textContent).toContain('Solicitante: Financeiro')
     expect(linhaDoChamado?.textContent).toContain('Urgente')
     expect(linhaDoChamado?.textContent).toContain('Aberto')
+
+    await user.click(
+      screen.getByRole('link', { name: 'Detalhes do chamado HD | 1041' }),
+    )
+    expect(screen.getByText('Chamado editado')).toBeInTheDocument()
+  })
+
+  it('mostra detalhes, salva comentários e registra as atividades', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await entrarComo(user, 'solicitante-demo')
+    await user.click(screen.getByRole('link', { name: 'Abrir chamado' }))
+    await user.type(
+      screen.getByRole('textbox', { name: 'Assunto' }),
+      'Acesso ao sistema de ponto',
+    )
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Área solicitante' }),
+      'Recursos Humanos',
+    )
+    await user.click(screen.getByRole('button', { name: 'Cadastrar chamado' }))
+    await user.click(
+      await screen.findByRole('link', {
+        name: 'Detalhes do chamado HD | 1049',
+      }),
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Detalhes do chamado' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Chamado criado')).toBeInTheDocument()
+    await user.type(
+      screen.getByRole('textbox', { name: 'Adicionar comentário' }),
+      'Já reiniciei o computador.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Enviar comentário' }))
+
+    expect(screen.getByText('Já reiniciei o computador.')).toBeInTheDocument()
+    expect(screen.getByText('Comentário adicionado')).toBeInTheDocument()
+    const chamadoSalvo = JSON.parse(
+      localStorage.getItem('chamados') ?? '[]',
+    ).find((chamado: { id: string }) => chamado.id === 'HD | 1049')
+    expect(chamadoSalvo.comentarios).toHaveLength(1)
+    expect(chamadoSalvo.historico).toHaveLength(2)
+  })
+
+  it('permite à equipe de TI excluir um chamado após confirmação', async () => {
+    const user = userEvent.setup()
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    try {
+      render(<App />)
+      await entrarComo(user, 'equipe-ti-demo')
+      await user.click(screen.getByRole('link', { name: 'Todos os chamados' }))
+      await user.click(
+        screen.getByRole('button', { name: 'Excluir chamado HD | 1041' }),
+      )
+
+      expect(
+        screen.queryByRole('heading', {
+          name: 'Nao consigo entra na folha de pagamento',
+        }),
+      ).not.toBeInTheDocument()
+      expect(confirmar).toHaveBeenCalledWith(
+        'Excluir o chamado HD | 1041? Esta ação não pode ser desfeita.',
+      )
+      expect(
+        JSON.parse(localStorage.getItem('chamados') ?? '[]').some(
+          (chamado: { id: string }) => chamado.id === 'HD | 1041',
+        ),
+      ).toBe(false)
+    } finally {
+      confirmar.mockRestore()
+    }
   })
 
   it('permite aceitar e concluir um chamado pela equipe de TI', async () => {
@@ -233,14 +326,14 @@ describe('DeskHelp', () => {
       await user.click(botaoConcluir)
       expect(linhaDoChamado?.textContent).toContain('Finalizado')
       expect(linhaDoChamado?.textContent).toContain(
-        'Concluído por: Equipe de TI',
+        'Concluído por: Paulo Nunes',
       )
       expect(
         screen.queryByRole('link', { name: 'Editar chamado HD | 1041' }),
       ).not.toBeInTheDocument()
 
       const chamadosSalvos = JSON.parse(
-        localStorage.getItem('deskhelp-chamados') ?? '[]',
+        localStorage.getItem('chamados') ?? '[]',
       )
       expect(
         chamadosSalvos.find(
@@ -250,8 +343,16 @@ describe('DeskHelp', () => {
       expect(
         chamadosSalvos.find(
           (chamado: { id: string }) => chamado.id === 'HD | 1041',
-        )?.madeBy,
-      ).toBe('suporteTI')
+        )?.concluidoPor,
+      ).toBe('Paulo Nunes')
+
+      await user.click(
+        screen.getByRole('link', { name: 'Detalhes do chamado HD | 1041' }),
+      )
+      expect(
+        screen.getByText('Chamado aceito pela equipe de TI'),
+      ).toBeInTheDocument()
+      expect(screen.getByText('Chamado concluído')).toBeInTheDocument()
     } finally {
       confirmar.mockRestore()
       unmount()
@@ -289,17 +390,17 @@ describe('DeskHelp', () => {
 
       expect(linhaDoChamado?.textContent).toContain('Finalizado')
       expect(linhaDoChamado?.textContent).toContain(
-        'Concluído por: Solicitante',
+        'Concluído por: Marina Lopes',
       )
 
       const chamadosSalvos = JSON.parse(
-        localStorage.getItem('deskhelp-chamados') ?? '[]',
+        localStorage.getItem('chamados') ?? '[]',
       )
       expect(
         chamadosSalvos.find(
           (chamado: { id: string }) => chamado.id === 'HD | 1049',
-        )?.madeBy,
-      ).toBe('solicitante')
+        )?.concluidoPor,
+      ).toBe('Marina Lopes')
     } finally {
       confirmar.mockRestore()
     }
@@ -325,23 +426,22 @@ describe('DeskHelp', () => {
     }
   })
 
-  it('valida os campos obrigatórios do cadastro', async () => {
+  it('inicia com uma área selecionada e exige o assunto', async () => {
     const user = userEvent.setup()
     render(<App />)
 
     await entrarComo(user, 'solicitante-demo')
     await user.click(screen.getByRole('link', { name: 'Abrir chamado' }))
     expect(screen.getByRole('textbox', { name: 'Assunto' })).toBeRequired()
-    expect(
-      screen.getByRole('combobox', { name: 'Área solicitante' }),
-    ).toBeRequired()
+    const area = screen.getByRole('combobox', { name: 'Área solicitante' })
+    expect(area).toHaveValue('Recursos Humanos')
+    expect(area).toBeDisabled()
+    expect(area.querySelector('option[value=""]')).toBeNull()
+
     await user.click(screen.getByRole('button', { name: 'Cadastrar chamado' }))
 
     expect(
       screen.getByText('Informe o assunto do chamado.'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Selecione a área solicitante.'),
     ).toBeInTheDocument()
   })
 

@@ -80,7 +80,7 @@ export function Dashboard({ chamados }: DashboardProps) {
                   </div>
                   <h3 className="font-medium leading-6">{chamado.titulo}</h3>
                   <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-                    Solicitante: {chamado.areaReq}
+                    Solicitante: {chamado.setorSolicitante}
                   </p>
                 </div>
 

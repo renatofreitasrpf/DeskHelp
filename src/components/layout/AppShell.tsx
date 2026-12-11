@@ -1,24 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { PerfilDH } from '../../features/tickets/chamado'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 
 interface AppShellProps {
   children: ReactNode
   nomeUsuario: string | null
+  perfil: 'solicitante' | 'suporteTI' | null
 }
 
-export function AppShell({ children, nomeUsuario }: AppShellProps) {
+export function AppShell({ children, nomeUsuario, perfil }: AppShellProps) {
   const { pathname } = useLocation()
   const [pathMenuAberto, setPathMenuAberto] = useState<string | null>(null)
   const menuLateralAberto = pathMenuAberto === pathname
   const normalizedPath = pathname.replace(/\/+$/, '') || '/'
-  const perfil: PerfilDH | null = normalizedPath.startsWith('/ti')
-    ? 'suporteTI'
-    : normalizedPath.startsWith('/solicitante')
-      ? 'solicitante'
-      : null
   const titulo =
     normalizedPath === '/'
       ? 'Selecionar usuário'
@@ -32,7 +27,9 @@ export function AppShell({ children, nomeUsuario }: AppShellProps) {
               ? 'Abrir chamado'
               : normalizedPath.endsWith('/editar')
                 ? 'Editar chamado'
-                : 'Página não encontrada'
+                : normalizedPath.includes('/chamados/')
+                  ? 'Detalhes do chamado'
+                  : 'Página não encontrada'
   const [tema, setTema] = useState<'claro' | 'escuro'>(() => {
     const temaSalvo = localStorage.getItem('tema-deskhelp')
     return temaSalvo === 'escuro' ? 'escuro' : 'claro'
