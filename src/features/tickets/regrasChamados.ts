@@ -31,7 +31,7 @@ export function filtrarChamados(
 
   return chamados.filter((chamado) => {
     const conteudoPesquisavel = textoRefatorado(
-      [chamado.id, chamado.titulo, chamado.areaReq].join(' '),
+      [chamado.id, chamado.titulo, chamado.setorSolicitante].join(' '),
     )
 
     return (

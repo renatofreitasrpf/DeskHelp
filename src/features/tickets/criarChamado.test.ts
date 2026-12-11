@@ -6,7 +6,7 @@ describe('criação de chamados', () => {
   it('abre o chamado com o próximo número e os dados informados', () => {
     const dadosChamado = {
       titulo: 'Acesso ao sistema de ponto',
-      areaReq: 'Recursos Humanos',
+      setorSolicitante: 'Recursos Humanos',
       prioridade: 'alta',
     } satisfies DadosChamado
 
@@ -20,14 +20,24 @@ describe('criação de chamados', () => {
       ...dadosChamado,
       reqId: null,
       status: 'aberto',
-      madeBy: null,
+      concluidoPor: null,
+      concluidoEm: null,
+      comentarios: [],
+      historico: [
+        {
+          id: expect.any(String),
+          acao: 'criado',
+          autor: 'solicitante',
+          criadoEm: expect.any(String),
+        },
+      ],
     })
   })
 
   it('inicia a numeração em 1001 quando ainda não há chamados', () => {
     const chamadoCriado = criarChamado([], {
       titulo: 'Acesso ao sistema de ponto',
-      areaReq: 'Recursos Humanos',
+      setorSolicitante: 'Recursos Humanos',
       prioridade: 'alta',
     })
 
