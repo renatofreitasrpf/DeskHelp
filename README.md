@@ -13,17 +13,13 @@ Ainda não existe sistema de login. A conta escolhida fica guardada no navegador
 
 ## Funções
 
-Quem abre chamado pode cadastrar uma solicitação, acompanhar os chamados que fez e marcar a conclusão.
+Quem abre chamado pode cadastrar uma solicitação, acompanhar os chamados que fez, consultar os detalhes, adicionar comentários e marcar a conclusão.
 
-Na área de TI dá para ver toda a fila, aceitar chamados abertos e alterar chamados que ainda não foram concluídos. Quando um chamado é concluído, o sistema guarda se foi pela TI ou pelo solicitante.
+Na área de TI dá para ver toda a fila, consultar detalhes, aceitar chamados abertos, alterar chamados que ainda não foram concluídos e excluir chamados. O histórico registra a criação, edição, atendimento, conclusão e os comentários. Quando um chamado é concluído, o sistema guarda se foi pela TI ou pelo solicitante.
 
 Também dá para filtrar por status ou prioridade e alternar entre tema claro e escuro.
 
-## Próximos passos
-
-- Exclusão de chamados.
-- Criar uma tela com os detalhes.
-- Guardar os dados em um banco e adicionar login.
+Os chamados e a preferência de tema ficam no `localStorage` deste navegador. Não há sincronização entre computadores. Os pré-registros são apenas exemplos.
 
 ## Tecnologias
 
@@ -49,8 +45,6 @@ npm test
 npm run lint
 npm run build
 ```
-
-Os chamados ficam no `localStorage` deste navegador. Não há sincronização entre computadores. Os pré-registros são apenas exemplos.
 
 ## Licença
 
