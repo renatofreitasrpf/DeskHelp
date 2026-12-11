@@ -1,9 +1,19 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { areasReq, prioridades } from './chamado'
+import type { SetorSolicitante } from './chamado'
 import { setPrioridade } from './apresentacaoChamado'
 import type { DadosChamado } from './criarChamado'
 import { ErroAoSalvarChamados } from './persistenciaChamados'
+
+const prioridades = ['baixa', 'media', 'alta', 'urgente'] as const
+
+const setoresSolicitantes = [
+  'Administração',
+  'Comercial',
+  'Financeiro',
+  'Recepção',
+  'Recursos Humanos',
+] as const
 
 interface FormChamadoProps {
   titulo: string
@@ -11,6 +21,7 @@ interface FormChamadoProps {
   textoBotao: string
   rotaChamados: string
   dadosIniciais: DadosChamado
+  setorFixo?: SetorSolicitante
   salvar: (dados: DadosChamado) => void
 }
 
@@ -20,13 +31,13 @@ export function FormChamado({
   textoBotao,
   rotaChamados,
   dadosIniciais,
+  setorFixo,
   salvar,
 }: FormChamadoProps) {
   const navegar = useNavigate()
   const salvamentoEmAndamento = useRef(false)
   const [dadosChamado, setDadosChamado] = useState<DadosChamado>(dadosIniciais)
   const [erroTitulo, setErroTitulo] = useState('')
-  const [erroAreaReq, setErroAreaReq] = useState('')
   const [erroAoSalvar, setErroAoSalvar] = useState('')
   const [salvando, setSalvando] = useState(false)
 
@@ -34,15 +45,8 @@ export function FormChamado({
     evento.preventDefault()
 
     const tituloChamado = dadosChamado.titulo.trim()
-    const erroTituloAtual = tituloChamado ? '' : 'Informe o assunto do chamado.'
-    const erroAreaAtual = dadosChamado.areaReq
-      ? ''
-      : 'Selecione a área solicitante.'
-
-    setErroTitulo(erroTituloAtual)
-    setErroAreaReq(erroAreaAtual)
-
-    if (erroTituloAtual || erroAreaAtual) {
+    if (!tituloChamado) {
+      setErroTitulo('Informe o assunto do chamado.')
       return
     }
 
@@ -50,6 +54,7 @@ export function FormChamado({
       return
     }
 
+    setErroTitulo('')
     salvamentoEmAndamento.current = true
     setSalvando(true)
     setErroAoSalvar('')
@@ -122,33 +127,29 @@ export function FormChamado({
         <label className="grid gap-1.5">
           <span className="text-sm font-medium">Área solicitante</span>
           <select
-            value={dadosChamado.areaReq}
+            value={dadosChamado.setorSolicitante}
+            disabled={Boolean(setorFixo)}
             onChange={(evento) => {
+              const setorSolicitante = setoresSolicitantes.find(
+                (area) => area === evento.currentTarget.value,
+              )
+              if (!setorSolicitante) {
+                return
+              }
               setDadosChamado({
                 ...dadosChamado,
-                areaReq: evento.currentTarget.value,
+                setorSolicitante,
               })
-              setErroAreaReq('')
             }}
-            aria-invalid={Boolean(erroAreaReq)}
-            aria-describedby={erroAreaReq ? 'erro-area' : undefined}
             className="h-10 campo-form focus:border-deskhelp-600 dark:bg-[var(--cor-bg-escuro)]"
             required
           >
-            <option value="" disabled>
-              Selecione uma área
-            </option>
-            {areasReq.map((area) => (
+            {setoresSolicitantes.map((area) => (
               <option key={area} value={area}>
                 {area}
               </option>
             ))}
           </select>
-          {erroAreaReq && (
-            <span id="erro-area" role="alert" className="text-sm text-red-600">
-              {erroAreaReq}
-            </span>
-          )}
         </label>
 
         <label className="grid gap-1.5">

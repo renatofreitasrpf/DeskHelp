@@ -42,7 +42,7 @@ export function EditarChamado({ chamados, aoEditar }: EditarChamadoProps) {
       rotaChamados="/ti/chamados"
       dadosIniciais={{
         titulo: chamado.titulo,
-        areaReq: chamado.areaReq,
+        setorSolicitante: chamado.setorSolicitante,
         prioridade: chamado.prioridade,
       }}
       salvar={(dados) => aoEditar(chamado.id, dados)}

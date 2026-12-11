@@ -1,23 +1,177 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { Chamado, PerfilDH, Prioridade, Status } from './chamado'
+import type { Chamado, Prioridade, Status } from './chamado'
 import { setPrioridade, setStatus } from './apresentacaoChamado'
 import { filtrarChamados } from './regrasChamados'
 import { ErroAoSalvarChamados } from './persistenciaChamados'
 
 interface ListaChamadosProps {
-  perfil: PerfilDH
+  perfil: 'solicitante' | 'suporteTI'
+  nomeUsuario: string
   chamados: Chamado[]
   aoAceitar: (id: string) => void
-  aoConcluir: (id: string, perfil: PerfilDH) => void
+  aoConcluir: (
+    id: string,
+    perfil: 'solicitante' | 'suporteTI',
+    nomeUsuario: string,
+  ) => void
+  aoExcluir: (id: string) => void
+}
+
+interface ItemChamadoProps {
+  chamado: Chamado
+  perfil: 'solicitante' | 'suporteTI'
+  nomeUsuario: string
+  aoAceitar: (id: string) => void
+  aoConcluir: (
+    id: string,
+    perfil: 'solicitante' | 'suporteTI',
+    nomeUsuario: string,
+  ) => void
+  aoExcluir: (id: string) => void
+  executarAcao: (acao: () => void, mensagemErro: string) => void
+}
+
+function ItemChamado({
+  chamado,
+  perfil,
+  nomeUsuario,
+  aoAceitar,
+  aoConcluir,
+  aoExcluir,
+  executarAcao,
+}: ItemChamadoProps) {
+  const estiloPrioridade = setPrioridade(chamado.prioridade)
+  const estiloStatus = setStatus(chamado.status)
+  const rotaPerfil = perfil === 'suporteTI' ? '/ti' : '/solicitante'
+
+  function confirmarConclusao() {
+    if (!window.confirm(`Marcar o chamado ${chamado.id} como concluído?`)) {
+      return
+    }
+
+    executarAcao(
+      () => aoConcluir(chamado.id, perfil, nomeUsuario),
+      'Não foi possível concluir o chamado. Tente novamente mais tarde.',
+    )
+  }
+
+  function confirmarExclusao() {
+    if (
+      !window.confirm(
+        `Excluir o chamado ${chamado.id}? Esta ação não pode ser desfeita.`,
+      )
+    ) {
+      return
+    }
+
+    executarAcao(
+      () => aoExcluir(chamado.id),
+      'Não foi possível excluir o chamado. Tente novamente mais tarde.',
+    )
+  }
+
+  return (
+    <li
+      className={`grid gap-3 border-l-2 py-5 pl-4 sm:pl-5 md:grid-cols-[minmax(0,1fr)_7rem_9rem_auto] md:items-center ${estiloPrioridade.classe}`}
+    >
+      <div className="min-w-0">
+        <p className="mb-1 text-xs text-[var(--cor-texto-secundario)]">
+          {chamado.id}
+        </p>
+        <h3 className="font-medium leading-6">{chamado.titulo}</h3>
+        <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
+          Solicitante: {chamado.setorSolicitante}
+        </p>
+        {chamado.concluidoPor && chamado.concluidoEm && (
+          <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
+            Concluído por: {chamado.concluidoPor}
+            {' em '}
+            <time dateTime={chamado.concluidoEm}>
+              {new Intl.DateTimeFormat('pt-BR', {
+                dateStyle: 'short',
+                timeStyle: 'short',
+              }).format(new Date(chamado.concluidoEm))}
+            </time>
+          </p>
+        )}
+      </div>
+
+      <p className="text-sm font-medium">{estiloPrioridade.nome}</p>
+
+      <p className="flex items-center gap-2 text-sm text-[var(--cor-texto-secundario)]">
+        <span
+          aria-hidden="true"
+          className={`size-2 rounded-full ${estiloStatus.ponto}`}
+        />
+        {estiloStatus.nome}
+      </p>
+
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link
+          to={`${rotaPerfil}/chamados/${encodeURIComponent(chamado.id)}`}
+          aria-label={`Detalhes do chamado ${chamado.id}`}
+          className="font-medium text-deskhelp-600 underline underline-offset-4"
+        >
+          Detalhes
+        </Link>
+        {perfil === 'suporteTI' && chamado.status === 'aberto' && (
+          <button
+            type="button"
+            aria-label={`Aceitar chamado ${chamado.id}`}
+            onClick={() =>
+              executarAcao(
+                () => aoAceitar(chamado.id),
+                'Não foi possível aceitar o chamado. Tente novamente mais tarde.',
+              )
+            }
+            className="font-medium text-deskhelp-600 underline underline-offset-4"
+          >
+            Aceitar
+          </button>
+        )}
+        {perfil === 'suporteTI' && chamado.status !== 'finalizado' && (
+          <Link
+            to={`/ti/chamados/${encodeURIComponent(chamado.id)}/editar`}
+            aria-label={`Editar chamado ${chamado.id}`}
+            className="font-medium text-deskhelp-600 underline underline-offset-4"
+          >
+            Editar
+          </Link>
+        )}
+        {chamado.status !== 'finalizado' && (
+          <button
+            type="button"
+            aria-label={`Concluir chamado ${chamado.id}`}
+            onClick={confirmarConclusao}
+            className="font-medium text-[var(--cor-texto-secundario)] underline underline-offset-4"
+          >
+            Concluir
+          </button>
+        )}
+        {perfil === 'suporteTI' && (
+          <button
+            type="button"
+            aria-label={`Excluir chamado ${chamado.id}`}
+            onClick={confirmarExclusao}
+            className="font-medium text-red-600 underline underline-offset-4"
+          >
+            Excluir
+          </button>
+        )}
+      </div>
+    </li>
+  )
 }
 
 export function ListaChamados({
   perfil,
+  nomeUsuario,
   chamados,
   aoAceitar,
   aoConcluir,
+  aoExcluir,
 }: ListaChamadosProps) {
   const [busca, setBusca] = useState('')
   const [statusFiltro, setStatusFiltro] = useState<Status | ''>('')
@@ -35,39 +189,15 @@ export function ListaChamados({
     setPrioridadeFiltro('')
   }
 
-  function aceitarChamado(chamado: Chamado) {
+  function executarAcao(acao: () => void, mensagemErro: string) {
     setErroDaAcao('')
-
     try {
-      aoAceitar(chamado.id)
+      acao()
     } catch (erro) {
       if (!(erro instanceof ErroAoSalvarChamados)) {
         throw erro
       }
-
-      setErroDaAcao(
-        'Não foi possível aceitar o chamado. Tente novamente mais tarde.',
-      )
-    }
-  }
-
-  function confirmarConclusao(chamado: Chamado) {
-    if (!window.confirm(`Marcar o chamado ${chamado.id} como concluído?`)) {
-      return
-    }
-
-    setErroDaAcao('')
-
-    try {
-      aoConcluir(chamado.id, perfil)
-    } catch (erro) {
-      if (!(erro instanceof ErroAoSalvarChamados)) {
-        throw erro
-      }
-
-      setErroDaAcao(
-        'Não foi possível concluir o chamado. Tente novamente mais tarde.',
-      )
+      setErroDaAcao(mensagemErro)
     }
   }
 
@@ -108,7 +238,7 @@ export function ListaChamados({
           <span className="text-xs font-medium text-[var(--cor-texto-secundario)]">
             Buscar chamados
           </span>
-          <span className="flex h-10 items-center gap-2 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-3 text-[var(--cor-texto-secundario)]">
+          <span className="flex h-10 items-center gap-2 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] px-3 text-[var(--cor-texto-secundario)] dark:bg-[var(--cor-bg-escuro)]">
             <Search aria-hidden="true" size={16} />
             <input
               type="search"
@@ -129,7 +259,7 @@ export function ListaChamados({
             onChange={(event) =>
               setStatusFiltro(event.currentTarget.value as Status | '')
             }
-            className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-3 text-sm text-[var(--cor-texto)] outline-none"
+            className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] px-3 text-sm text-[var(--cor-texto)] outline-none dark:bg-[var(--cor-bg-escuro)]"
           >
             <option value="">Todos os status</option>
             <option value="aberto">{setStatus('aberto').nome}</option>
@@ -149,7 +279,7 @@ export function ListaChamados({
             onChange={(event) =>
               setPrioridadeFiltro(event.currentTarget.value as Prioridade | '')
             }
-            className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] px-3 text-sm text-[var(--cor-texto)] outline-none"
+            className="h-10 rounded-md border border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] px-3 text-sm text-[var(--cor-texto)] outline-none dark:bg-[var(--cor-bg-escuro)]"
           >
             <option value="">Todas as prioridades</option>
             <option value="urgente">{setPrioridade('urgente').nome}</option>
@@ -175,77 +305,18 @@ export function ListaChamados({
           aria-label="Resultados dos chamados"
           className="divide-y divide-[var(--cor-borda)]"
         >
-          {chamadosFiltrados.map((chamado) => {
-            const estiloPrioridade = setPrioridade(chamado.prioridade)
-            const estiloStatus = setStatus(chamado.status)
-
-            return (
-              <li
-                key={chamado.id}
-                className={`grid gap-3 border-l-2 py-5 pl-4 sm:pl-5 md:grid-cols-[minmax(0,1fr)_7rem_9rem_auto] md:items-center ${estiloPrioridade.classe}`}
-              >
-                <div className="min-w-0">
-                  <p className="mb-1 text-xs text-[var(--cor-texto-secundario)]">
-                    {chamado.id}
-                  </p>
-                  <h3 className="font-medium leading-6">{chamado.titulo}</h3>
-                  <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-                    Solicitante: {chamado.areaReq}
-                  </p>
-                  {chamado.madeBy && (
-                    <p className="mt-1 text-sm text-[var(--cor-texto-secundario)]">
-                      Concluído por:{' '}
-                      {chamado.madeBy === 'suporteTI'
-                        ? 'Equipe de TI'
-                        : 'Solicitante'}
-                    </p>
-                  )}
-                </div>
-
-                <p className="text-sm font-medium"> {estiloPrioridade.nome}</p>
-
-                <p className="flex items-center gap-2 text-sm text-[var(--cor-texto-secundario)]">
-                  <span
-                    aria-hidden="true"
-                    className={`size-2 rounded-full ${estiloStatus.ponto}`}
-                  />
-                  {estiloStatus.nome}
-                </p>
-
-                {chamado.status !== 'finalizado' && (
-                  <div className="flex flex-wrap gap-3 text-sm">
-                    {perfil === 'suporteTI' && chamado.status === 'aberto' && (
-                      <button
-                        type="button"
-                        aria-label={`Aceitar chamado ${chamado.id}`}
-                        onClick={() => aceitarChamado(chamado)}
-                        className="font-medium text-deskhelp-600 underline underline-offset-4"
-                      >
-                        Aceitar
-                      </button>
-                    )}
-                    {perfil === 'suporteTI' && (
-                      <Link
-                        to={`/ti/chamados/${encodeURIComponent(chamado.id)}/editar`}
-                        aria-label={`Editar chamado ${chamado.id}`}
-                        className="font-medium text-deskhelp-600 underline underline-offset-4"
-                      >
-                        Editar
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={`Concluir chamado ${chamado.id}`}
-                      onClick={() => confirmarConclusao(chamado)}
-                      className="font-medium text-[var(--cor-texto-secundario)] underline underline-offset-4"
-                    >
-                      Concluir
-                    </button>
-                  </div>
-                )}
-              </li>
-            )
-          })}
+          {chamadosFiltrados.map((chamado) => (
+            <ItemChamado
+              key={chamado.id}
+              chamado={chamado}
+              perfil={perfil}
+              nomeUsuario={nomeUsuario}
+              aoAceitar={aoAceitar}
+              aoConcluir={aoConcluir}
+              aoExcluir={aoExcluir}
+              executarAcao={executarAcao}
+            />
+          ))}
         </ol>
       ) : (
         <div className="border-b border-[var(--cor-borda)] py-10 text-center">
