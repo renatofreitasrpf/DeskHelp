@@ -7,10 +7,9 @@ import {
   X,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
-import type { PerfilDH } from '../../features/tickets/chamado'
 
 interface SidebarProps {
-  perfil: PerfilDH
+  perfil: 'solicitante' | 'suporteTI'
   menuLateralAberto: boolean
   aoFecharMenu: () => void
 }

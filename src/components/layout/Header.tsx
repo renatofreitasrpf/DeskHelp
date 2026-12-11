@@ -1,9 +1,7 @@
 import { Menu, Moon, Sun } from 'lucide-react'
-import type { PerfilDH } from '../../features/tickets/chamado'
-
 interface HeaderProps {
   tituloPagina: string
-  perfil: PerfilDH | null
+  perfil: 'solicitante' | 'suporteTI' | null
   nomeUsuario: string | null
   tema: 'claro' | 'escuro'
   aoAbrirMenu: () => void

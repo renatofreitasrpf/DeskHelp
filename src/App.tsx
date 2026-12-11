@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell'
 import { SelecionarUsuario } from './features/access/SelecionarUsuario'
 import { usuariosDemonstracao } from './features/access/usuariosDemonstracao'
 import { Dashboard } from './features/dashboard/Dashboard'
+import { DetalheChamado } from './features/tickets/DetalheChamado'
 import { EditarChamado } from './features/tickets/EditarChamado'
 import { ListaChamados } from './features/tickets/ListaChamados'
 import { NovoChamado } from './features/tickets/NovoChamado'
@@ -33,9 +34,13 @@ function App() {
   const usuarioAtual =
     usuariosDemonstracao.find((usuario) => usuario.id === usuarioAtualId) ??
     null
+  const perfilAtual = usuarioAtual?.perfil ?? null
+  const setorAtual = usuarioAtual?.setor ?? null
   const reqId =
-    usuarioAtual?.perfil === 'solicitante'
-      ? (localStorage.getItem('deskhelp-id-solicitante') ?? usuarioAtual.id)
+    perfilAtual === 'solicitante'
+      ? (localStorage.getItem('deskhelp-id-solicitante') ??
+        usuarioAtual?.id ??
+        null)
       : null
   const {
     chamados,
@@ -43,6 +48,8 @@ function App() {
     editarChamado,
     aceitarChamado,
     concluirChamado,
+    adicionarComentario,
+    excluirChamado,
   } = useChamados()
 
   function selecionarUsuario(usuarioId: string) {
@@ -52,7 +59,10 @@ function App() {
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AppShell nomeUsuario={usuarioAtual?.nome.split(' - ')[0] ?? null}>
+      <AppShell
+        nomeUsuario={usuarioAtual?.nome.split(' - ')[0] ?? null}
+        perfil={perfilAtual}
+      >
         <Routes>
           <Route
             path="/"
@@ -61,7 +71,7 @@ function App() {
           <Route
             path="/ti"
             element={
-              usuarioAtual?.perfil === 'suporteTI' ? (
+              perfilAtual === 'suporteTI' ? (
                 <Dashboard chamados={chamados} />
               ) : (
                 <Navigate to="/" replace />
@@ -71,12 +81,16 @@ function App() {
           <Route
             path="/ti/chamados"
             element={
-              usuarioAtual?.perfil === 'suporteTI' ? (
+              perfilAtual === 'suporteTI' ? (
                 <ListaChamados
                   perfil="suporteTI"
+                  nomeUsuario={
+                    usuarioAtual?.nome.split(' - ')[0] ?? 'Equipe de TI'
+                  }
                   chamados={chamados}
                   aoAceitar={aceitarChamado}
                   aoConcluir={concluirChamado}
+                  aoExcluir={excluirChamado}
                 />
               ) : (
                 <Navigate to="/" replace />
@@ -89,11 +103,45 @@ function App() {
               reqId ? (
                 <ListaChamados
                   perfil="solicitante"
+                  nomeUsuario={
+                    usuarioAtual?.nome.split(' - ')[0] ?? 'Solicitante'
+                  }
                   chamados={chamados.filter(
                     (chamado) => chamado.reqId === reqId,
                   )}
                   aoAceitar={aceitarChamado}
                   aoConcluir={concluirChamado}
+                  aoExcluir={excluirChamado}
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+          <Route
+            path="/ti/chamados/:id"
+            element={
+              perfilAtual === 'suporteTI' ? (
+                <DetalheChamado
+                  chamados={chamados}
+                  perfil="suporteTI"
+                  aoComentar={adicionarComentario}
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+          <Route
+            path="/solicitante/chamados/:id"
+            element={
+              reqId ? (
+                <DetalheChamado
+                  chamados={chamados.filter(
+                    (chamado) => chamado.reqId === reqId,
+                  )}
+                  perfil="solicitante"
+                  aoComentar={adicionarComentario}
                 />
               ) : (
                 <Navigate to="/" replace />
@@ -104,7 +152,15 @@ function App() {
             path="/solicitante/chamados/novo"
             element={
               reqId ? (
-                <NovoChamado reqId={reqId} aoCadastrar={cadastrarChamado} />
+                <NovoChamado
+                  reqId={reqId}
+                  setor={
+                    setorAtual && setorAtual !== 'TI'
+                      ? setorAtual
+                      : 'Recursos Humanos'
+                  }
+                  aoCadastrar={cadastrarChamado}
+                />
               ) : (
                 <Navigate to="/" replace />
               )
@@ -113,7 +169,7 @@ function App() {
           <Route
             path="/ti/chamados/:id/editar"
             element={
-              usuarioAtual?.perfil === 'suporteTI' ? (
+              perfilAtual === 'suporteTI' ? (
                 <EditarChamado chamados={chamados} aoEditar={editarChamado} />
               ) : (
                 <Navigate to="/" replace />
