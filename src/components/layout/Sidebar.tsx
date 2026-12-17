@@ -57,6 +57,7 @@ export function Sidebar({
       )}
 
       <aside
+        id="navegacao-lateral"
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[var(--cor-borda)] bg-[var(--cor-bg-claro)] dark:bg-[var(--cor-bg-escuro)] backdrop-blur-sm transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 ${
           menuLateralAberto ? 'translate-x-0' : '-translate-x-full'
         }`}

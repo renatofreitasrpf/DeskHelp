@@ -4,6 +4,7 @@ interface HeaderProps {
   perfil: 'solicitante' | 'suporteTI' | null
   nomeUsuario: string | null
   tema: 'claro' | 'escuro'
+  menuLateralAberto: boolean
   aoAbrirMenu: () => void
   aoAlternarTema: () => void
 }
@@ -13,6 +14,7 @@ export function Header({
   perfil,
   nomeUsuario,
   tema,
+  menuLateralAberto,
   aoAbrirMenu,
   aoAlternarTema,
 }: HeaderProps) {
@@ -29,6 +31,8 @@ export function Header({
         <button
           type="button"
           aria-label="Abrir navegação"
+          aria-controls="navegacao-lateral"
+          aria-expanded={menuLateralAberto}
           className="botao-cabecalho md:hidden"
           onClick={aoAbrirMenu}
         >

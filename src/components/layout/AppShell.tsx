@@ -56,6 +56,7 @@ export function AppShell({ children, nomeUsuario, perfil }: AppShellProps) {
             perfil={perfil}
             nomeUsuario={nomeUsuario}
             tema={tema}
+            menuLateralAberto={menuLateralAberto}
             aoAbrirMenu={() => setPathMenuAberto(pathname)}
             aoAlternarTema={() =>
               setTema((temaAtual) =>

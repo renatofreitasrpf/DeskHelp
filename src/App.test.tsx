@@ -68,6 +68,25 @@ describe('DeskHelp', () => {
     ).toHaveTextContent('ML')
   })
 
+  it('expõe o estado do menu lateral para tecnologias assistivas', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await entrarComo(user, 'equipe-ti-demo')
+    const botaoMenu = screen.getByRole('button', { name: 'Abrir navegação' })
+
+    expect(botaoMenu).toHaveAttribute('aria-controls', 'navegacao-lateral')
+    expect(botaoMenu).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(botaoMenu)
+
+    expect(botaoMenu).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Fechar menu' }))
+
+    expect(botaoMenu).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('mostra uma saída para endereços sem página', () => {
     const originalPath = window.location.pathname
     window.history.replaceState({}, '', '/rota-inexistente')
