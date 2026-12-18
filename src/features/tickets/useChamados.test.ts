@@ -2,23 +2,23 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useChamados } from './useChamados'
 
-describe('cadastro de chamados', () => {
+describe('fila da equipe de atendimento', () => {
   beforeEach(() => {
-    localStorage.removeItem('deskhelp-chamados')
+    localStorage.removeItem('chamados')
   })
 
-  it('mantém os dois chamados cadastrados em sequência', () => {
+  it('gera números diferentes para chamados cadastrados em sequência', () => {
     const { result } = renderHook(() => useChamados())
 
     act(() => {
       result.current.cadastrarChamado({
         titulo: 'Acesso ao sistema de ponto',
-        areaSolicitante: 'Recursos Humanos',
+        setorSolicitante: 'Recursos Humanos',
         prioridade: 'alta',
       })
       result.current.cadastrarChamado({
         titulo: 'Impressora sem conexão',
-        areaSolicitante: 'Administração',
+        setorSolicitante: 'Administração',
         prioridade: 'media',
       })
     })
@@ -29,7 +29,7 @@ describe('cadastro de chamados', () => {
     ])
 
     const chamadosSalvos = JSON.parse(
-      localStorage.getItem('deskhelp-chamados') ?? '[]',
+      localStorage.getItem('chamados') ?? '[]',
     )
     expect(chamadosSalvos).toEqual(result.current.chamados)
   })

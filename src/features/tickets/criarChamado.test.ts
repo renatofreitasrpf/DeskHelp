@@ -1,31 +1,43 @@
 import { describe, expect, it } from 'vitest'
-import { chamadosExemplo } from './dadosChamados'
-import { criarChamado, type DadosNovoChamado } from './criarChamado'
+import { chamadosExemplo } from './chamadosExemplo'
+import { criarChamado, type DadosChamado } from './criarChamado'
 
 describe('criação de chamados', () => {
   it('abre o chamado com o próximo número e os dados informados', () => {
-    const dadosNovoChamado = {
+    const dadosChamado = {
       titulo: 'Acesso ao sistema de ponto',
-      areaSolicitante: 'Recursos Humanos',
+      setorSolicitante: 'Recursos Humanos',
       prioridade: 'alta',
-    } satisfies DadosNovoChamado
+    } satisfies DadosChamado
 
     const chamadoCriado = criarChamado(
       [...chamadosExemplo].reverse(),
-      dadosNovoChamado,
+      dadosChamado,
     )
 
     expect(chamadoCriado).toEqual({
       id: 'HD | 1049',
-      ...dadosNovoChamado,
+      ...dadosChamado,
+      reqId: null,
       status: 'aberto',
+      concluidoPor: null,
+      concluidoEm: null,
+      comentarios: [],
+      historico: [
+        {
+          id: expect.any(String),
+          acao: 'criado',
+          autor: 'solicitante',
+          criadoEm: expect.any(String),
+        },
+      ],
     })
   })
 
   it('inicia a numeração em 1001 quando ainda não há chamados', () => {
     const chamadoCriado = criarChamado([], {
       titulo: 'Acesso ao sistema de ponto',
-      areaSolicitante: 'Recursos Humanos',
+      setorSolicitante: 'Recursos Humanos',
       prioridade: 'alta',
     })
 

@@ -1,36 +1,50 @@
-import type { Chamado } from './dadosChamados'
+import type { Atividade, Chamado } from './chamado'
 
-export type DadosNovoChamado = Pick<
+export type DadosChamado = Pick<
   Chamado,
-  'titulo' | 'areaSolicitante' | 'prioridade'
+  'titulo' | 'setorSolicitante' | 'prioridade'
 >
 
-function gerarProximoChamado(chamados: readonly Chamado[]) {
+function proximoNumero(chamados: readonly Chamado[]) {
   let maior = 1000
 
   for (const chamado of chamados) {
-    const [sigla, numero] = chamado.id.split(' | ')
-
-    if (sigla !== 'HD' || !numero || !/^\d+$/.test(numero)) {
-      continue
-    }
-
-    const numeroId = Number(numero)
-    if (Number.isSafeInteger(numeroId) && numeroId > maior) {
-      maior = numeroId
+    const partes = chamado.id.split(' | ')
+    if (partes[0] === 'HD') {
+      const numero = Number(partes[1])
+      if (Number.isSafeInteger(numero) && numero > maior) {
+        maior = numero
+      }
     }
   }
 
-  return `HD | ${maior + 1}`
+  return maior + 1
+}
+
+function registrarAtividade(criadoEm: string): Atividade {
+  return {
+    id: crypto.randomUUID(),
+    acao: 'criado',
+    autor: 'solicitante',
+    criadoEm,
+  }
 }
 
 export function criarChamado(
   chamados: readonly Chamado[],
-  dados: DadosNovoChamado,
+  dados: DadosChamado,
+  reqId: string | null = null,
 ): Chamado {
+  const criadoEm = new Date().toISOString()
+
   return {
-    id: gerarProximoChamado(chamados),
+    id: `HD | ${proximoNumero(chamados)}`,
     ...dados,
+    reqId,
     status: 'aberto',
+    concluidoPor: null,
+    concluidoEm: null,
+    comentarios: [],
+    historico: [registrarAtividade(criadoEm)],
   }
 }
